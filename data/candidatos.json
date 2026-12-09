@@ -1,4 +1,5 @@
 [
-  { "id": "daniel-andrade", "nombre": "Daniel Andrade", "tienda": "taberna", "foto": "/fotos/daniel-andrade.jpg" },
-  { "id": "ejemplo-bodegon", "nombre": "Nombre Nombre Apellido Apellido", "tienda": "bodegon", "foto": "" }
+  {"id": "daniel-andrade", "nombre": "Daniel Andrade", "tienda": "taberna", "foto": "/fotos/daniel-andrade.jpg"},
+  {"id": "jessica-orellana", "nombre": "Jessica Orellana", "tienda": "taberna", "foto": "/fotos/jessica-orellana.jpg"},
+  {"id": "ejemplo-bodegon", "nombre": "Nombre Nombre Apellido Apellido", "tienda": "bodegon", "foto": ""}
 ]
