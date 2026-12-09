@@ -2,95 +2,135 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🏆 El Mejor Compañero</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1f4b" />
+  <title>🗳️ Elección Interna 2026 · Mejor Compañero</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗳️</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="tricolor" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <header class="hero">
-    <div class="trophy" aria-hidden="true">🏆</div>
-    <h1>El Mejor Compañero</h1>
-    <p>Elige a la persona que hace que el trabajo sea mejor cada día.</p>
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-view="votar" role="tab">🗳️ Votar</button>
-      <button class="tab" data-view="resultados" role="tab">📊 Resultados <span id="badge-total" class="badge">0</span></button>
-    </nav>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-ico">🗳️</span>
+      <div>
+        <strong>Elección Interna 2026</strong>
+        <small>Mejor Compañero del Año</small>
+      </div>
+    </div>
+    <div class="live"><span class="dot"></span><span id="badge-total">0</span> votos</div>
   </header>
 
   <main>
-    <!-- PASO 1: Registro -->
-    <section id="view-registro" class="view active">
-      <div class="steps">
-        <div class="step on">1 · Regístrate</div>
-        <div class="step">2 · Vota</div>
-        <div class="step">3 · ¡Listo!</div>
+    <!-- 1. Identificación -->
+    <section id="view-registro" class="view">
+      <div class="intro">
+        <h1>¡Llegó el día de <span class="hl">votar</span>! 🇪🇨</h1>
+        <p>Identifícate, recibe tu papeleta y marca a tu compañero favorito.</p>
       </div>
-      <form id="form-registro" class="panel" autocomplete="off" novalidate>
-        <h2>👋 ¡Hola! Antes de votar</h2>
-        <p class="muted">Solo se permite <b>un voto por cédula</b>.</p>
-        <label>
-          Nombre completo
-          <input id="nombre" name="nombre" type="text" placeholder="Ej: Juan Pérez" maxlength="60" required />
+
+      <form id="form-registro" class="jrv" autocomplete="off" novalidate>
+        <div class="jrv-head">
+          <span>JUNTA RECEPTORA DEL VOTO</span>
+          <span class="jrv-num">JRV 001</span>
+        </div>
+        <label class="field">
+          <span>Nombres y apellidos</span>
+          <input id="nombre" type="text" placeholder="Ej: Juan Pérez" maxlength="60" autocapitalize="words" enterkeyhint="next" required />
         </label>
-        <label>
-          Número de cédula
-          <input id="cedula" name="cedula" type="text" inputmode="numeric" placeholder="Ej: 1712345678" maxlength="15" required />
+        <label class="field">
+          <span>Número de cédula</span>
+          <input id="cedula" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Ej: 1712345678" maxlength="13" enterkeyhint="go" required />
         </label>
         <p id="error-registro" class="error" role="alert"></p>
-        <button type="submit" class="btn">Continuar ➜</button>
+        <button type="submit" class="btn">Recibir mi papeleta <span aria-hidden="true">→</span></button>
+        <ul class="rules">
+          <li>🪪 Un solo voto por cédula</li>
+          <li>⚡ Votas con un toque</li>
+          <li>📊 Escrutinio en vivo</li>
+        </ul>
       </form>
     </section>
 
-    <!-- PASO 2: Votar -->
+    <!-- 2. Papeleta -->
     <section id="view-votar" class="view">
-      <div class="steps">
-        <div class="step done">1 · Regístrate</div>
-        <div class="step on">2 · Vota</div>
-        <div class="step">3 · ¡Listo!</div>
-      </div>
-      <h2 class="center">Hola <span id="saludo"></span>, toca la tarjeta de tu favorito ✨</h2>
-      <p class="center muted">Tu voto se registra al instante con un solo clic.</p>
+      <p class="hint">Hola <b id="saludo"></b> 👋 toca el casillero de tu candidato</p>
       <p id="error-voto" class="error center" role="alert"></p>
-      <div id="cards" class="cards"></div>
+
+      <article id="papeleta" class="papeleta">
+        <div class="microtexto" aria-hidden="true"></div>
+        <header class="pap-head">
+          <div class="pap-top">
+            <span class="pap-escudo" aria-hidden="true">🏆</span>
+            <div class="pap-titles">
+              <small>ELECCIÓN INTERNA 2026</small>
+              <h2>MEJOR COMPAÑERO/A</h2>
+              <small>DEL AÑO</small>
+            </div>
+          </div>
+          <div class="pap-meta">
+            <span class="folio">N° <b id="folio">000000</b></span>
+            <span class="barcode" aria-hidden="true"></span>
+          </div>
+        </header>
+        <div class="pap-instr">
+          <b>INSTRUCCIONES:</b> Marque con una <b>X</b> el casillero de <b>UN SOLO</b> candidato.
+        </div>
+        <div id="cards" class="casilleros"></div>
+        <footer class="pap-foot">
+          <span>VOTO ÚNICO E INTRANSFERIBLE</span>
+          <span>PAPELETA VÁLIDA SOLO PARA ESTA ELECCIÓN</span>
+        </footer>
+        <div class="marca-agua" aria-hidden="true">VÁLIDO</div>
+      </article>
     </section>
 
-    <!-- PASO 3: Gracias -->
+    <!-- 3. Certificado -->
     <section id="view-gracias" class="view">
-      <div class="steps">
-        <div class="step done">1 · Regístrate</div>
-        <div class="step done">2 · Vota</div>
-        <div class="step on">3 · ¡Listo!</div>
+      <div class="urna-wrap" aria-hidden="true">
+        <div class="urna"><div class="ranura"></div><span>URNA</span></div>
       </div>
-      <div class="panel center">
-        <div class="big-emoji">🎉</div>
-        <h2>¡Gracias por votar!</h2>
-        <p>Votaste por <b id="voto-por"></b>.</p>
-        <button class="btn" data-goto="resultados">Ver resultados en vivo 📊</button>
-        <button id="otra-persona" class="link-btn" type="button">¿Otra persona va a votar desde este equipo? Toca aquí</button>
-      </div>
+      <article class="certificado">
+        <div class="cert-band"><i></i><i></i><i></i></div>
+        <div class="cert-body">
+          <small>ELECCIÓN INTERNA 2026</small>
+          <h2>CERTIFICADO DE VOTACIÓN</h2>
+          <dl>
+            <dt>Nombre</dt><dd id="cert-nombre">—</dd>
+            <dt>Cédula</dt><dd id="cert-cedula">—</dd>
+            <dt>Fecha</dt><dd id="cert-fecha">—</dd>
+          </dl>
+          <div class="sello">SUFRAGÓ<small>✔ VOTO REGISTRADO</small></div>
+        </div>
+      </article>
+      <p class="center gracias">🎉 ¡Gracias por votar! Votaste por <b id="voto-por"></b></p>
+      <button class="btn" data-goto="resultados">Ver escrutinio en vivo 📊</button>
+      <button id="otra-persona" class="link-btn" type="button">¿Otra persona votará en este celular? Toca aquí</button>
     </section>
 
-    <!-- Resultados -->
+    <!-- 4. Escrutinio -->
     <section id="view-resultados" class="view">
-      <h2 class="center">📊 Resultados en vivo</h2>
-      <p class="center muted"><span id="total-votos">0</span> votos registrados · se actualiza automáticamente</p>
-      <div id="ranking" class="ranking"></div>
-      <h3 class="center">🧾 Personas que han votado</h3>
-      <div class="table-wrap">
-        <table class="voters">
-          <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Votó por</th><th>Hora</th></tr></thead>
-          <tbody id="voters"></tbody>
-        </table>
+      <div class="intro small">
+        <h1>Escrutinio <span class="hl">en vivo</span></h1>
+        <p><b id="total-votos">0</b> votos contados · se actualiza solo</p>
       </div>
+      <div id="ranking" class="ranking"></div>
+      <h3 class="sub">🧾 Personas que ya sufragaron</h3>
+      <ul id="voters" class="voters"></ul>
     </section>
   </main>
 
-  <div id="toast" class="toast"></div>
-  <canvas id="confetti"></canvas>
+  <nav class="bottomnav">
+    <button class="nav-btn active" data-view="votar"><span>🗳️</span>Votar</button>
+    <button class="nav-btn" data-view="resultados"><span>📊</span>Escrutinio</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -1,51 +1,55 @@
-# 🏆 El Mejor Compañero — Votación
+# 🗳️ Elección Interna 2026 · Mejor Compañero
 
-Página sencilla para que el equipo vote por el mejor compañero de la empresa.
+Página de votación con diseño de **papeleta electoral** para elegir al mejor compañero de la empresa. Está pensada sobre todo para votar desde el **celular**.
 
-1. La persona escribe su **nombre** y su **número de cédula**.
-2. Ve las tarjetas con foto y nombre, y con **un clic** queda registrado su voto.
-3. Se muestran los **resultados en vivo** y la lista de personas que han votado.
+**Cómo funciona:**
+1. **Junta Receptora del Voto:** la persona escribe su nombre y su número de cédula.
+2. **Papeleta:** ve los casilleros con foto, número de lista y nombre. Al tocar uno, se marca una **X** y el voto queda registrado al instante.
+3. **Certificado de votación:** la papeleta entra en la urna y aparece un certificado con el sello "SUFRAGÓ".
+4. **Escrutinio en vivo:** ranking y lista de las personas que ya votaron. Se actualiza solo cada pocos segundos.
+
+## Publicar en Vercel (paso a paso)
+
+1. Sube el repositorio a Vercel como siempre. No requiere ajustes: Vercel sirve `public/` y las funciones de `api/`.
+2. **Conecta la base de datos (obligatorio).** Sin ella no se pueden guardar los votos:
+   - En Vercel, abre tu proyecto, ve a **Storage**, elige **Create Database** y selecciona **Upstash → Redis** (tiene plan gratis).
+   - Conéctala al proyecto. Vercel agrega solo las variables `KV_REST_API_URL` y `KV_REST_API_TOKEN` (o `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`).
+   - Haz **Redeploy**.
+3. (Opcional) En **Settings → Environment Variables**, agrega `ADMIN_KEY` con una clave secreta:
+   - Descargar los votos en Excel: `https://TU-PAGINA.vercel.app/api/admin?accion=exportar&clave=TU_CLAVE`
+   - Borrar todos los votos (antes de empezar la votación real):
+     `curl -X POST "https://TU-PAGINA.vercel.app/api/admin?accion=reiniciar&clave=TU_CLAVE"`
 
 ## Cómo evita el fraude
 
-- **Una cédula = un voto.** El servidor lo comprueba. Si alguien vuelve a entrar al link con la misma cédula, aunque cambie el nombre, el voto se rechaza.
-- **Token de un solo uso:** al registrarse, la persona recibe un código que sirve para un solo voto.
-- **Límite de intentos por IP** para que nadie pueda probar cédulas al azar.
-- **Padrón opcional (recomendado):** si creas `data/padron.json`, solo podrán votar las cédulas de esa lista. Así nadie puede inventar una cédula.
+- **Una cédula = un voto.** Lo comprueba el servidor con una operación atómica de Redis (`SET NX`). Aunque alguien entre otra vez al link o mande dos votos al mismo tiempo, solo cuenta uno.
+- **Token de un solo uso**, que vence a los 30 minutos.
+- **Límite de 15 intentos cada 10 minutos por conexión**, para que nadie pueda probar cédulas al azar.
+- **Padrón opcional (muy recomendado):** crea `data/padron.json` y solo podrán votar las cédulas de esa lista. Así nadie puede inventar una cédula.
   ```json
   [
     { "cedula": "1712345678", "nombre": "Juan Pérez" },
     { "cedula": "0923456789", "nombre": "María Ruiz" }
   ]
   ```
-- En la lista pública, las cédulas aparecen ocultas (`******5678`).
+  ⚠️ Si el repositorio es público, el padrón quedaría visible. En ese caso, mantén el repositorio privado.
+- En la página, las cédulas aparecen ocultas (`******5678`).
 
-## Poner las fotos y nombres
+## Fotos y candidatos
 
-1. Copia las fotos en `public/fotos/` (por ejemplo `ana.jpg`). Lo ideal es que sean cuadradas.
+1. Copia las fotos en `public/fotos/`. Lo ideal es que sean verticales (formato 4:5), como en una papeleta.
 2. Edita `data/candidatos.json`:
    ```json
-   { "id": "ana", "nombre": "Ana Torres", "cargo": "Contabilidad", "foto": "/fotos/ana.jpg" }
+   { "id": "ana", "nombre": "Ana Torres", "cargo": "Contabilidad", "foto": "/fotos/ana.jpg", "lista": 1 }
    ```
-   Si falta una foto, se muestran las iniciales sobre un fondo de color.
+   `lista` es opcional; si no lo pones, se numera en orden. Si falta una foto, se muestran las iniciales.
 
-## Ejecutar
+## Color de la papeleta
 
-Necesitas Node.js 18 o superior. No hace falta instalar nada más.
+En las elecciones seccionales 2026 de Ecuador, cada dignidad tiene una papeleta de un color distinto. Aquí el color se cambia en `public/styles.css`, en la variable `--papeleta`.
+
+## Probar en tu computador
 
 ```bash
-npm start
-# abre http://localhost:3000
+npm run dev   # http://localhost:3000  (sin Redis guarda en memoria, solo para pruebas)
 ```
-
-Variables opcionales:
-- `PORT`: puerto (3000 por defecto).
-- `ADMIN_KEY`: clave de administración que habilita:
-  - `GET /api/admin/exportar?clave=TU_CLAVE`: descarga los votos en un archivo CSV (Excel).
-  - `POST /api/admin/reiniciar?clave=TU_CLAVE`: borra todos los votos.
-- `DATA_DIR`: carpeta donde se guarda `votos.json`.
-
-## Publicarlo en internet
-
-Funciona en cualquier servicio que ejecute Node.js, como Render, Railway o un VPS. El comando de inicio es `npm start`.
-⚠️ Usa un disco persistente y apunta `DATA_DIR` a ese disco. Si no lo haces, los votos se pueden borrar cuando el servicio se reinicie.
