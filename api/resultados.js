@@ -11,7 +11,7 @@ module.exports = handler(async (req, res) => {
   for (let i = 0; i < (flat || []).length; i += 2) counts[flat[i]] = Number(flat[i + 1]);
   const votantes = (lista || [])
     .map((s) => JSON.parse(s))
-    .map((v) => ({ nombre: v.nombre, cedula: maskCedula(v.cedula), votoPor: v.votoPor, votoEn: v.votoEn }))
+    .map((v) => ({ nombre: v.nombre, cedula: maskCedula(v.cedula), votoEn: v.votoEn }))
     .reverse();
   send(res, 200, { counts, total: votantes.length, votantes });
 });

@@ -47,6 +47,8 @@ function toast(msg) {
   clearTimeout(t._h);
   t._h = setTimeout(() => t.classList.remove('show'), 3000);
 }
+// Oculta la cédula dejando solo los últimos 4 dígitos: ******6789
+const ocultar = (c) => { c = String(c || ''); return c.includes('*') || c.length <= 4 ? c : '*'.repeat(c.length - 4) + c.slice(-4); };
 const vibrar = (p) => navigator.vibrate && navigator.vibrate(p);
 const iniciales = (n) => n.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -162,8 +164,7 @@ $('#cards').addEventListener('click', async (e) => {
   vibrar(30);
   try {
     const [r] = await Promise.all([api('/api/votar', { token, candidato: id }), new Promise((ok) => setTimeout(ok, 650))]);
-    const c = candidatos.find((x) => x.id === id);
-    certificado = { nombre: r.nombre, cedula: r.cedula, fecha: r.votoEn, votoPor: c ? c.nombre : id };
+    certificado = { nombre: r.nombre, cedula: ocultar(r.cedula), fecha: r.votoEn };
     localStorage.setItem('certificado2', JSON.stringify(certificado));
     sessionStorage.removeItem('token2');
     token = null;
@@ -191,9 +192,9 @@ $('#cards').addEventListener('click', async (e) => {
 // ---------- 3. Certificado ----------
 function mostrarCertificado() {
   $('#cert-nombre').textContent = certificado.nombre;
+  certificado.cedula = ocultar(certificado.cedula);
   $('#cert-cedula').textContent = certificado.cedula;
   $('#cert-fecha').textContent = new Date(certificado.fecha).toLocaleString('es-EC', { dateStyle: 'medium', timeStyle: 'short' });
-  $('#voto-por').textContent = certificado.votoPor;
   // reinicia animaciones (urna, sello)
   const v = $('#view-gracias');
   v.querySelectorAll('.urna, .certificado, .sello').forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
@@ -334,7 +335,6 @@ function renderResultados(data) {
     document.querySelectorAll('.barra i').forEach((b) => (b.style.width = b.dataset.w + '%'))
   ));
 
-  const nombres = Object.fromEntries(candidatos.map((c) => [c.id, c.nombre]));
   const nuevos = ultimoTotal === null ? 0 : data.total - ultimoTotal;
   $('#voters').innerHTML = data.votantes.length
     ? data.votantes
@@ -344,7 +344,7 @@ function renderResultados(data) {
           <span class="v-ini">${esc(iniciales(v.nombre))}</span>
           <div>
             <div class="v-nombre">${esc(v.nombre)}</div>
-            <div class="v-det">CI ${esc(v.cedula)} · votó por <b>${esc(nombres[v.votoPor] || v.votoPor)}</b></div>
+            <div class="v-det">CI ${esc(v.cedula)} · <b>✔ Ya sufragó</b></div>
           </div>
           <span class="v-hora">${esc(fecha(v.votoEn))}</span>
         </li>`
