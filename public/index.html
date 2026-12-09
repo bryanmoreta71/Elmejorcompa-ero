@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏆 El Mejor Compañero</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="hero">
+    <div class="trophy" aria-hidden="true">🏆</div>
+    <h1>El Mejor Compañero</h1>
+    <p>Elige a la persona que hace que el trabajo sea mejor cada día.</p>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="votar" role="tab">🗳️ Votar</button>
+      <button class="tab" data-view="resultados" role="tab">📊 Resultados <span id="badge-total" class="badge">0</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- PASO 1: Registro -->
+    <section id="view-registro" class="view active">
+      <div class="steps">
+        <div class="step on">1 · Regístrate</div>
+        <div class="step">2 · Vota</div>
+        <div class="step">3 · ¡Listo!</div>
+      </div>
+      <form id="form-registro" class="panel" autocomplete="off" novalidate>
+        <h2>👋 ¡Hola! Antes de votar</h2>
+        <p class="muted">Solo se permite <b>un voto por cédula</b>.</p>
+        <label>
+          Nombre completo
+          <input id="nombre" name="nombre" type="text" placeholder="Ej: Juan Pérez" maxlength="60" required />
+        </label>
+        <label>
+          Número de cédula
+          <input id="cedula" name="cedula" type="text" inputmode="numeric" placeholder="Ej: 1712345678" maxlength="15" required />
+        </label>
+        <p id="error-registro" class="error" role="alert"></p>
+        <button type="submit" class="btn">Continuar ➜</button>
+      </form>
+    </section>
+
+    <!-- PASO 2: Votar -->
+    <section id="view-votar" class="view">
+      <div class="steps">
+        <div class="step done">1 · Regístrate</div>
+        <div class="step on">2 · Vota</div>
+        <div class="step">3 · ¡Listo!</div>
+      </div>
+      <h2 class="center">Hola <span id="saludo"></span>, toca la tarjeta de tu favorito ✨</h2>
+      <p class="center muted">Tu voto se registra al instante con un solo clic.</p>
+      <p id="error-voto" class="error center" role="alert"></p>
+      <div id="cards" class="cards"></div>
+    </section>
+
+    <!-- PASO 3: Gracias -->
+    <section id="view-gracias" class="view">
+      <div class="steps">
+        <div class="step done">1 · Regístrate</div>
+        <div class="step done">2 · Vota</div>
+        <div class="step on">3 · ¡Listo!</div>
+      </div>
+      <div class="panel center">
+        <div class="big-emoji">🎉</div>
+        <h2>¡Gracias por votar!</h2>
+        <p>Votaste por <b id="voto-por"></b>.</p>
+        <button class="btn" data-goto="resultados">Ver resultados en vivo 📊</button>
+        <button id="otra-persona" class="link-btn" type="button">¿Otra persona va a votar desde este equipo? Toca aquí</button>
+      </div>
+    </section>
+
+    <!-- Resultados -->
+    <section id="view-resultados" class="view">
+      <h2 class="center">📊 Resultados en vivo</h2>
+      <p class="center muted"><span id="total-votos">0</span> votos registrados · se actualiza automáticamente</p>
+      <div id="ranking" class="ranking"></div>
+      <h3 class="center">🧾 Personas que han votado</h3>
+      <div class="table-wrap">
+        <table class="voters">
+          <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Votó por</th><th>Hora</th></tr></thead>
+          <tbody id="voters"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <canvas id="confetti"></canvas>
+  <script src="/app.js"></script>
+</body>
+</html>
