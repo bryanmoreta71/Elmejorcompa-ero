@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { cmd, assertReady } = require('../lib/store');
-const { padron, K, normalizeCedula, normalizeName, maskCedula, clientIp, body, send, handler } = require('../lib/common');
+const { padron, K, palabras, bloqueadosPara, normalizeCedula, normalizeName, maskCedula, clientIp, body, send, handler } = require('../lib/common');
 
 module.exports = handler(async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'Método no permitido.' });
@@ -20,7 +20,7 @@ module.exports = handler(async (req, res) => {
   let nombre = normalizeName(b.nombre);
   const cedula = normalizeCedula(b.cedula);
 
-  if (nombre.length < 3 || !/[a-záéíóúñü]/i.test(nombre)) return fallo(400, 'Escribe tu nombre completo.');
+  if (palabras(nombre).length < 2) return fallo(400, 'Escribe tu nombre y apellido.');
   if (cedula.length < 6 || cedula.length > 13) return fallo(400, 'El número de cédula no es válido.');
   if (padron) {
     if (!padron.has(cedula)) return fallo(403, 'Esta cédula no consta en el padrón de votantes.');
@@ -32,5 +32,5 @@ module.exports = handler(async (req, res) => {
 
   const token = crypto.randomBytes(24).toString('hex');
   await cmd('SET', K.token(token), JSON.stringify({ cedula, nombre }), 'EX', 1800); // válido 30 min
-  send(res, 200, { token, nombre, cedula: maskCedula(cedula) });
+  send(res, 200, { token, nombre, cedula: maskCedula(cedula), bloqueados: bloqueadosPara(nombre) });
 });

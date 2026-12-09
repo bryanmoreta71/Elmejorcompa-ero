@@ -333,3 +333,16 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 14px calc(96px + var(--sa
 
 .mini-tienda { height: 14px; max-width: 70px; object-fit: contain; vertical-align: middle; margin-left: 6px; background: #fff; border-radius: 3px; padding: 1px 3px; }
 .mini-tienda.bodegon { width: 18px; height: 18px; padding: 0; object-fit: cover; }
+
+/* ---------- No puede votar por sí mismo ---------- */
+.aviso-bloqueo:empty { display: none; }
+.aviso-bloqueo { margin: 0 auto 12px; max-width: 520px; text-align: center; font-size: .82rem; font-weight: 600;
+  background: rgba(255,209,0,.15); border: 1px solid rgba(255,209,0,.5); color: #ffe680; border-radius: 12px; padding: 8px 12px; }
+.casillero.no-disponible { cursor: not-allowed; background: #f1f1f1; }
+.casillero.no-disponible > *:not(.sello-bloqueo) { filter: grayscale(1); opacity: .5; }
+.casillero.no-disponible:hover, .casillero.no-disponible:active { transform: none; box-shadow: none; }
+.sello-bloqueo {
+  position: absolute; z-index: 2; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-12deg);
+  background: #d92d3a; color: #fff; font-weight: 800; font-size: .72rem; padding: 6px 10px; border-radius: 8px;
+  white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.3); font-family: 'Roboto Condensed', sans-serif; letter-spacing: .02em;
+}

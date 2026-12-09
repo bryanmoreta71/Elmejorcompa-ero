@@ -1,5 +1,5 @@
 const { cmd, pipeline, assertReady } = require('../lib/store');
-const { candidatos, K, body, send, handler } = require('../lib/common');
+const { candidatos, K, bloqueadosPara, body, send, handler } = require('../lib/common');
 
 const ids = new Set(candidatos.map((c) => c.id));
 
@@ -16,6 +16,10 @@ module.exports = handler(async (req, res) => {
   const raw = await cmd('GET', K.token(token));
   if (!raw) return send(res, 401, { error: 'Tu sesión expiró. Vuelve a registrarte.' });
   const { cedula, nombre } = JSON.parse(raw);
+
+  if (bloqueadosPara(nombre).includes(candidato)) {
+    return send(res, 403, { error: '🚫 No puedes votar por ti mismo ni por alguien con tu mismo nombre o apellido. Elige a otro compañero.' });
+  }
 
   const votoEn = new Date().toISOString();
   const registro = JSON.stringify({ nombre, cedula, votoPor: candidato, votoEn });

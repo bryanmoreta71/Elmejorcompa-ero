@@ -14,9 +14,9 @@ const TIENDAS = {
 // Silueta gris, como en las papeletas, cuando aún no hay foto.
 const SILUETA = `<svg class="silueta" viewBox="0 0 100 108" aria-hidden="true"><rect width="100" height="108" fill="#d9d9d9"/><circle cx="50" cy="40" r="20" fill="#8c8c8c"/><path d="M14 108c2-24 17-36 36-36s34 12 36 36Z" fill="#8c8c8c"/></svg>`;
 
-let token = sessionStorage.getItem('token');
-let votante = JSON.parse(sessionStorage.getItem('votante') || 'null'); // { nombre, cedula }
-let certificado = JSON.parse(localStorage.getItem('certificado') || 'null'); // ya votó en este equipo
+let token = sessionStorage.getItem('token2');
+let votante = JSON.parse(sessionStorage.getItem('votante2') || 'null'); // { nombre, cedula }
+let certificado = JSON.parse(localStorage.getItem('certificado2') || 'null'); // ya votó en este equipo
 let vistaActual = '';
 let ultimoTotal = null;
 
@@ -88,7 +88,7 @@ $('#form-registro').addEventListener('submit', async (e) => {
     form.classList.add('shake');
     vibrar([60, 40, 60]);
   };
-  if (nombre.length < 3) return fallo('Escribe tu nombre completo.');
+  if (nombre.split(/\s+/).filter((w) => w.length >= 2).length < 2) return fallo('Escribe tu nombre y apellido.');
   if (cedula.length < 6) return fallo('Escribe un número de cédula válido.');
 
   const btn = form.querySelector('.btn');
@@ -97,9 +97,9 @@ $('#form-registro').addEventListener('submit', async (e) => {
   try {
     const r = await api('/api/registro', { nombre, cedula });
     token = r.token;
-    votante = { nombre: r.nombre, cedula: r.cedula };
-    sessionStorage.setItem('token', token);
-    sessionStorage.setItem('votante', JSON.stringify(votante));
+    votante = { nombre: r.nombre, cedula: r.cedula, bloqueados: r.bloqueados || [] };
+    sessionStorage.setItem('token2', token);
+    sessionStorage.setItem('votante2', JSON.stringify(votante));
     $('#nombre').blur();
     $('#cedula').blur();
     entregarPapeleta();
@@ -114,6 +114,8 @@ $('#form-registro').addEventListener('submit', async (e) => {
 // ---------- 2. Papeleta ----------
 function entregarPapeleta() {
   $('#saludo').textContent = votante.nombre.split(' ')[0];
+  const nb = (votante.bloqueados || []).length;
+  $('#aviso-bloqueo').textContent = nb ? `🚫 No puedes votar por ti mismo ni por quien tenga tu mismo nombre o apellido (${nb} casillero${nb > 1 ? 's' : ''} bloqueado${nb > 1 ? 's' : ''}).` : '';
   $('#folio').textContent = String(Math.floor(Math.random() * 999999)).padStart(6, '0');
   $('#pap-fecha').textContent = new Date().toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
   const pap = $('#papeleta');
@@ -122,11 +124,13 @@ function entregarPapeleta() {
   $('#cards').innerHTML = candidatos
     .map((c, i) => {
       const t = TIENDAS[c.tienda];
+      const bloq = (votante.bloqueados || []).includes(c.id);
       const foto = c.foto
         ? `<img class="foto" src="${esc(c.foto)}" alt="${esc(c.nombre)}" loading="lazy" onerror="this.outerHTML=SILUETA">`
         : SILUETA;
       return `
-      <button class="casillero" data-id="${esc(c.id)}" style="animation-delay:${120 + i * 60}ms" aria-label="Votar por ${esc(c.nombre)}${t ? ', ' + t.nombre : ''}">
+      <button class="casillero${bloq ? ' no-disponible' : ''}" data-id="${esc(c.id)}" style="animation-delay:${120 + i * 60}ms" ${bloq ? 'disabled aria-disabled="true"' : ''} aria-label="${bloq ? 'No puedes votar por' : 'Votar por'} ${esc(c.nombre)}${t ? ', ' + t.nombre : ''}">
+        ${bloq ? '<span class="sello-bloqueo">🚫 No puedes votar aquí</span>' : ''}
         <div class="cas-top">
           <span class="codigo">${esc(c.codigo)}</span>
           ${t ? `<img class="tienda-logo ${esc(c.tienda)}" src="${t.logo}" alt="${t.nombre}">` : ''}
@@ -149,7 +153,7 @@ function entregarPapeleta() {
 let enviando = false;
 $('#cards').addEventListener('click', async (e) => {
   const cas = e.target.closest('.casillero');
-  if (!cas || enviando) return;
+  if (!cas || enviando || cas.disabled) return;
   enviando = true;
   $('#error-voto').textContent = '';
   const id = cas.dataset.id;
@@ -160,8 +164,8 @@ $('#cards').addEventListener('click', async (e) => {
     const [r] = await Promise.all([api('/api/votar', { token, candidato: id }), new Promise((ok) => setTimeout(ok, 650))]);
     const c = candidatos.find((x) => x.id === id);
     certificado = { nombre: r.nombre, cedula: r.cedula, fecha: r.votoEn, votoPor: c ? c.nombre : id };
-    localStorage.setItem('certificado', JSON.stringify(certificado));
-    sessionStorage.removeItem('token');
+    localStorage.setItem('certificado2', JSON.stringify(certificado));
+    sessionStorage.removeItem('token2');
     token = null;
     $('#papeleta').classList.add('depositar');
     vibrar([40, 60, 120]);
@@ -175,7 +179,7 @@ $('#cards').addEventListener('click', async (e) => {
     $('#error-voto').textContent = ex.message;
     vibrar([60, 40, 60]);
     if (ex.status === 401 || ex.status === 409) {
-      sessionStorage.removeItem('token');
+      sessionStorage.removeItem('token2');
       token = null;
       setTimeout(() => show('registro'), 2000);
     }
@@ -197,7 +201,7 @@ function mostrarCertificado() {
 }
 
 $('#otra-persona').addEventListener('click', () => {
-  localStorage.removeItem('certificado');
+  localStorage.removeItem('certificado2');
   sessionStorage.clear();
   certificado = null;
   token = null;
@@ -412,6 +416,6 @@ function confeti() {
     toast('No se pudo conectar con el servidor.');
   }
   if (certificado) mostrarCertificado();
-  else if (token && votante) entregarPapeleta();
+  else if (token && votante && votante.bloqueados) entregarPapeleta();
   else show('registro');
 })();
