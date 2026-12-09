@@ -5,5 +5,6 @@
   {"id": "andres-rambay", "nombre": "Andrés Rambay", "tienda": "taberna", "foto": "/fotos/andres-rambay.jpg"},
   {"id": "bernardo-guillen", "nombre": "Bernardo Guillen", "tienda": "taberna", "foto": "/fotos/bernardo-guillen.jpg"},
   {"id": "sindy-ponce", "nombre": "Sindy Ponce", "tienda": "taberna", "foto": "/fotos/sindy-ponce.jpg"},
+  {"id": "abel-guerrero", "nombre": "Abel Guerrero", "tienda": "taberna", "foto": "/fotos/abel-guerrero.jpg"},
   {"id": "ejemplo-bodegon", "nombre": "Nombre Nombre Apellido Apellido", "tienda": "bodegon", "foto": ""}
 ]
