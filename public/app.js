@@ -1,5 +1,5 @@
 // =========================================================
-// Elección Interna 2026 · Mejor Compañero
+// Tabernas y Bodegón 2026 · Elección del Mejor Compañero
 // =========================================================
 const $ = (s) => document.querySelector(s);
 const COLORS = ['#0f6e8c', '#d94f70', '#12a150', '#e07a2e', '#3b5bdb', '#8e44ad', '#c0392b', '#16a085'];
@@ -106,7 +106,7 @@ $('#form-registro').addEventListener('submit', async (e) => {
 function entregarPapeleta() {
   $('#saludo').textContent = votante.nombre.split(' ')[0];
   $('#folio').textContent = String(Math.floor(Math.random() * 999999)).padStart(6, '0');
-  $('.microtexto').textContent = 'ELECCION INTERNA 2026 MEJOR COMPAÑERO VOTO UNICO '.repeat(400);
+  $('.microtexto').textContent = 'TABERNAS Y BODEGON 2026 MEJOR COMPAÑERO VOTO UNICO '.repeat(400);
   const pap = $('#papeleta');
   pap.classList.remove('depositar');
   $('#cards').classList.remove('bloqueado');
@@ -191,6 +191,103 @@ $('#otra-persona').addEventListener('click', () => {
   $('#form-registro').reset();
   $('#error-registro').textContent = '';
   show('registro');
+});
+
+// ---------- Compartir certificado por WhatsApp ----------
+// Dibuja el certificado como imagen (formato vertical, ideal para WhatsApp).
+async function imagenCertificado() {
+  await Promise.all(['500 30px Poppins', '600 34px Poppins', '700 44px Poppins', '400 56px "Archivo Black"', '700 46px "Roboto Mono"']
+    .map((f) => document.fonts.load(f).catch(() => {})));
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const navy = '#0b1f4b', azul = '#0033a0', ink = '#18223a', muted = '#64708a', ok = '#12a150';
+
+  // fondo
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#0d2a6b'); g.addColorStop(1, navy);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // franja tricolor
+  x.fillStyle = '#ffd100'; x.fillRect(0, 0, W / 2, 18);
+  x.fillStyle = azul; x.fillRect(W / 2, 0, W / 4, 18);
+  x.fillStyle = '#ef3340'; x.fillRect((W * 3) / 4, 0, W / 4, 18);
+
+  x.textAlign = 'center'; x.fillStyle = '#fff';
+  x.font = '120px sans-serif'; x.fillText('🗳️', W / 2, 190);
+  x.font = '400 64px "Archivo Black"'; x.fillText('TABERNAS Y BODEGÓN', W / 2, 300);
+  x.fillStyle = '#ffd100'; x.font = '400 64px "Archivo Black"'; x.fillText('2026', W / 2, 375);
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.font = '600 34px Poppins'; x.fillText('Elección del Mejor Compañero', W / 2, 430);
+
+  // tarjeta
+  const cx = 70, cy = 490, cw = W - 140, ch = 700;
+  x.save();
+  x.beginPath(); x.roundRect(cx, cy, cw, ch, 36); x.clip();
+  x.fillStyle = '#fbfaf5'; x.fillRect(cx, cy, cw, ch);
+  x.strokeStyle = 'rgba(0,51,160,.05)'; x.lineWidth = 8;
+  for (let i = -ch; i < cw; i += 26) { x.beginPath(); x.moveTo(cx + i, cy + ch); x.lineTo(cx + i + ch, cy); x.stroke(); }
+  x.fillStyle = '#ffd100'; x.fillRect(cx, cy, cw / 2, 26);
+  x.fillStyle = azul; x.fillRect(cx + cw / 2, cy, cw / 4, 26);
+  x.fillStyle = '#ef3340'; x.fillRect(cx + (cw * 3) / 4, cy, cw / 4, 26);
+  x.restore();
+
+  x.textAlign = 'left';
+  const L = cx + 60;
+  x.fillStyle = azul; x.font = '400 56px "Archivo Black"';
+  x.fillText('CERTIFICADO', L, cy + 120); x.fillText('DE VOTACIÓN', L, cy + 185);
+
+  const fila = (label, val, y, mono) => {
+    x.fillStyle = muted; x.font = '500 30px Poppins'; x.fillText(label, L, y);
+    x.fillStyle = ink; x.font = mono ? '700 46px "Roboto Mono"' : '700 44px Poppins';
+    // ajusta el tamaño si el nombre es muy largo
+    let size = mono ? 46 : 44;
+    while (x.measureText(val).width > cw - 120 && size > 26) { size -= 2; x.font = `700 ${size}px ${mono ? '"Roboto Mono"' : 'Poppins'}`; }
+    x.fillText(val, L, y + 56);
+  };
+  fila('Nombre', certificado.nombre, cy + 270);
+  fila('Cédula', certificado.cedula, cy + 400, true);
+  fila('Fecha', new Date(certificado.fecha).toLocaleString('es-EC', { dateStyle: 'long', timeStyle: 'short' }), cy + 530);
+
+  // sello
+  x.save();
+  x.translate(cx + cw - 210, cy + 175); x.rotate(-0.2);
+  x.strokeStyle = ok; x.lineWidth = 7; x.fillStyle = 'rgba(251,250,245,.9)';
+  x.beginPath(); x.roundRect(-170, -62, 340, 124, 18); x.fill(); x.stroke();
+  x.fillStyle = ok; x.textAlign = 'center';
+  x.font = '400 58px "Archivo Black"'; x.fillText('SUFRAGÓ', 0, 16);
+  x.font = '700 20px Poppins'; x.fillText('✔ VOTO REGISTRADO', 0, 46);
+  x.restore();
+
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '700 40px Poppins';
+  x.fillText('¡Ya voté! ¿Y tú? 🙌', W / 2, 1270);
+
+  return new Promise((ok) => cv.toBlob(ok, 'image/png'));
+}
+
+$('#compartir').addEventListener('click', async () => {
+  const btn = $('#compartir');
+  btn.disabled = true;
+  const texto = `✅ ¡Ya voté! Elección del Mejor Compañero · Tabernas y Bodegón 2026 🗳️\n¡Vota tú también! 👉 ${location.origin}`;
+  try {
+    const blob = await imagenCertificado();
+    const file = new File([blob], 'certificado-votacion.png', { type: 'image/png' });
+    // En el celular se abre el menú para compartir: eliges WhatsApp y el grupo.
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text: texto, title: 'Certificado de votación' });
+    } else {
+      // Computadora / navegador sin soporte: descarga la imagen y abre WhatsApp con el mensaje.
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = file.name;
+      a.click();
+      toast('📥 Imagen descargada: adjúntala en el chat de WhatsApp');
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 // ---------- 4. Escrutinio (se actualiza cada pocos segundos) ----------

@@ -1,5 +1,5 @@
 const { cmd, pipeline, assertReady } = require('../lib/store');
-const { candidatos, K, maskCedula, body, send, handler } = require('../lib/common');
+const { candidatos, K, body, send, handler } = require('../lib/common');
 
 const ids = new Set(candidatos.map((c) => c.id));
 
@@ -31,5 +31,5 @@ module.exports = handler(async (req, res) => {
     ['RPUSH', K.votantes, registro],
     ['HINCRBY', K.conteo, candidato, 1],
   ]);
-  send(res, 200, { ok: true, nombre, cedula: maskCedula(cedula), votoEn });
+  send(res, 200, { ok: true, nombre, cedula, votoEn });
 });
