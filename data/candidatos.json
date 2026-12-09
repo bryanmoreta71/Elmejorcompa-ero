@@ -1,4 +1,4 @@
 [
-  { "id": "ejemplo1", "nombre": "Nombre Nombre Apellido Apellido", "tienda": "taberna", "foto": "" },
-  { "id": "ejemplo2", "nombre": "Nombre Nombre Apellido Apellido", "tienda": "bodegon", "foto": "" }
+  { "id": "daniel-andrade", "nombre": "Daniel Andrade", "tienda": "taberna", "foto": "/fotos/daniel-andrade.jpg" },
+  { "id": "ejemplo-bodegon", "nombre": "Nombre Nombre Apellido Apellido", "tienda": "bodegon", "foto": "" }
 ]
