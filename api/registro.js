@@ -6,24 +6,28 @@ module.exports = handler(async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'Método no permitido.' });
   assertReady();
 
-  // Límite: 15 intentos por IP cada 10 minutos (evita probar cédulas al azar).
+  // Límite: 20 intentos FALLIDOS por conexión cada 10 minutos (evita probar cédulas al azar).
+  // Solo cuentan los fallos, así muchas personas pueden votar desde el mismo WiFi.
   const rl = K.rl(clientIp(req));
-  const n = await cmd('INCR', rl);
-  if (n === 1) await cmd('EXPIRE', rl, 600);
-  if (n > 15) return send(res, 429, { error: 'Demasiados intentos. Espera unos minutos.' });
+  if (Number(await cmd('GET', rl)) >= 20) return send(res, 429, { error: 'Demasiados intentos fallidos. Espera unos minutos.' });
+  const fallo = async (status, error) => {
+    const n = await cmd('INCR', rl);
+    if (n === 1) await cmd('EXPIRE', rl, 600);
+    return send(res, status, { error });
+  };
 
   const b = body(req);
   let nombre = normalizeName(b.nombre);
   const cedula = normalizeCedula(b.cedula);
 
-  if (nombre.length < 3 || !/[a-záéíóúñü]/i.test(nombre)) return send(res, 400, { error: 'Escribe tu nombre completo.' });
-  if (cedula.length < 6 || cedula.length > 13) return send(res, 400, { error: 'El número de cédula no es válido.' });
+  if (nombre.length < 3 || !/[a-záéíóúñü]/i.test(nombre)) return fallo(400, 'Escribe tu nombre completo.');
+  if (cedula.length < 6 || cedula.length > 13) return fallo(400, 'El número de cédula no es válido.');
   if (padron) {
-    if (!padron.has(cedula)) return send(res, 403, { error: 'Esta cédula no consta en el padrón de votantes.' });
+    if (!padron.has(cedula)) return fallo(403, 'Esta cédula no consta en el padrón de votantes.');
     nombre = padron.get(cedula) || nombre;
   }
   if (await cmd('EXISTS', K.voto(cedula))) {
-    return send(res, 409, { error: `La cédula ${maskCedula(cedula)} ya sufragó. Solo se permite un voto por persona.` });
+    return fallo(409, `La cédula ${maskCedula(cedula)} ya sufragó. Solo se permite un voto por persona.`);
   }
 
   const token = crypto.randomBytes(24).toString('hex');
