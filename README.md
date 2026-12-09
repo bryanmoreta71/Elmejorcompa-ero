@@ -55,5 +55,5 @@ El formato está inspirado en las papeletas de las seccionales 2026 de Ecuador: 
 ## Probar en tu computador
 
 ```bash
-npm run dev   # http://localhost:3000  (sin Redis guarda en memoria, solo para pruebas)
+npm install && npm run dev   # http://localhost:3000  (sin Redis guarda en memoria, solo para pruebas)
 ```
