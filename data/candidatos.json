@@ -14,5 +14,6 @@
   {"id": "elias-burgos", "nombre": "Elías Burgos", "tienda": "taberna", "foto": "/fotos/elias-burgos.jpg"},
   {"id": "samantha-garcia", "nombre": "Samantha García", "tienda": "bodegon", "foto": "/fotos/samantha-garcia.jpg"},
   {"id": "dixter-contreras", "nombre": "Dixter Contreras", "tienda": "bodegon", "foto": "/fotos/dixter-contreras.jpg"},
-  {"id": "isaac-alcivar", "nombre": "Isaac Alcívar", "tienda": "bodegon", "foto": "/fotos/isaac-alcivar.jpg"}
+  {"id": "isaac-alcivar", "nombre": "Isaac Alcívar", "tienda": "bodegon", "foto": "/fotos/isaac-alcivar.jpg"},
+  {"id": "stalin-perez", "nombre": "Stalin Pérez", "tienda": "bodegon", "foto": "/fotos/stalin-perez.jpg"}
 ]
