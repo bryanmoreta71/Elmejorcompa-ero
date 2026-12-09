@@ -17,5 +17,6 @@
   {"id": "isaac-alcivar", "nombre": "Isaac Alcívar", "tienda": "bodegon", "foto": "/fotos/isaac-alcivar.jpg"},
   {"id": "stalin-perez", "nombre": "Stalin Pérez", "tienda": "bodegon", "foto": "/fotos/stalin-perez.jpg"},
   {"id": "jeremy-cruz", "nombre": "Jeremy Cruz", "tienda": "bodegon", "foto": "/fotos/jeremy-cruz.jpg"},
-  {"id": "elena-borbor", "nombre": "Elena Borbor", "tienda": "bodegon", "foto": "/fotos/elena-borbor.jpg"}
+  {"id": "elena-borbor", "nombre": "Elena Borbor", "tienda": "bodegon", "foto": "/fotos/elena-borbor.jpg"},
+  {"id": "jocelyn-alvarado", "nombre": "Jocelyn Alvarado", "tienda": "bodegon", "foto": "/fotos/jocelyn-alvarado.jpg"}
 ]
