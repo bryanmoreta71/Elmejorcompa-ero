@@ -7,5 +7,6 @@
   {"id": "sindy-ponce", "nombre": "Sindy Ponce", "tienda": "taberna", "foto": "/fotos/sindy-ponce.jpg"},
   {"id": "abel-guerrero", "nombre": "Abel Guerrero", "tienda": "taberna", "foto": "/fotos/abel-guerrero.jpg"},
   {"id": "bryan-moreta", "nombre": "Bryan Moreta", "tienda": "taberna", "foto": "/fotos/bryan-moreta.jpg"},
+  {"id": "karina-valverde", "nombre": "Karina Valverde", "tienda": "taberna", "foto": "/fotos/karina-valverde.jpg"},
   {"id": "ejemplo-bodegon", "nombre": "Nombre Nombre Apellido Apellido", "tienda": "bodegon", "foto": ""}
 ]
