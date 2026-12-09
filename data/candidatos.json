@@ -1,8 +1,4 @@
 [
-  { "id": "ana",     "nombre": "Ana Torres",     "cargo": "Contabilidad",     "foto": "/fotos/ana.jpg" },
-  { "id": "carlos",  "nombre": "Carlos Pérez",   "cargo": "Ventas",           "foto": "/fotos/carlos.jpg" },
-  { "id": "maria",   "nombre": "María López",    "cargo": "Recursos Humanos", "foto": "/fotos/maria.jpg" },
-  { "id": "jorge",   "nombre": "Jorge Ramírez",  "cargo": "Sistemas",         "foto": "/fotos/jorge.jpg" },
-  { "id": "lucia",   "nombre": "Lucía Gómez",    "cargo": "Atención al cliente", "foto": "/fotos/lucia.jpg" },
-  { "id": "pedro",   "nombre": "Pedro Sánchez",  "cargo": "Logística",        "foto": "/fotos/pedro.jpg" }
+  { "id": "ejemplo1", "nombre": "Nombre Nombre Apellido Apellido", "tienda": "taberna", "foto": "" },
+  { "id": "ejemplo2", "nombre": "Nombre Nombre Apellido Apellido", "tienda": "bodegon", "foto": "" }
 ]

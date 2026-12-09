@@ -37,16 +37,20 @@ Página de votación con diseño de **papeleta electoral** para elegir al mejor 
 
 ## Fotos y candidatos
 
-1. Copia las fotos en `public/fotos/`. Lo ideal es que sean verticales (formato 4:5), como en una papeleta.
+1. Copia las fotos en `public/fotos/`. Lo ideal es que sean cuadradas o verticales.
 2. Edita `data/candidatos.json`:
    ```json
-   { "id": "ana", "nombre": "Ana Torres", "cargo": "Contabilidad", "foto": "/fotos/ana.jpg", "lista": 1 }
+   { "id": "juan", "nombre": "Juan Pérez", "tienda": "taberna", "foto": "/fotos/juan.jpg" }
    ```
-   `lista` es opcional; si no lo pones, se numera en orden. Si falta una foto, se muestran las iniciales.
+   - `tienda`: `"taberna"` o `"bodegon"`. Pone el logo de la tienda en el casillero, en lugar del partido político.
+   - El código del casillero se pone solo: T1, T2… para La Taberna y B1, B2… para Bodegón.
+   - Si falta la foto, se muestra la silueta gris, igual que en la papeleta oficial.
 
-## Color de la papeleta
+Los logos están en `public/logos/`.
 
-En las elecciones seccionales 2026 de Ecuador, cada dignidad tiene una papeleta de un color distinto. Aquí el color se cambia en `public/styles.css`, en la variable `--papeleta`.
+## Diseño de la papeleta
+
+El formato está inspirado en las papeletas de las seccionales 2026 de Ecuador: fondo salmón, título naranja, código de barras, la franja "SE ELIGE UN (1)…" y casilleros con código, foto, nombre y recuadro para marcar. Los colores están en `public/styles.css`, dentro de `.papeleta`.
 
 ## Probar en tu computador
 

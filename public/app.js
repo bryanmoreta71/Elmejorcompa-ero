@@ -5,6 +5,15 @@ const $ = (s) => document.querySelector(s);
 const COLORS = ['#0f6e8c', '#d94f70', '#12a150', '#e07a2e', '#3b5bdb', '#8e44ad', '#c0392b', '#16a085'];
 
 let candidatos = [];
+
+// Tienda a la que pertenece cada candidato (va en lugar del partido político).
+const TIENDAS = {
+  taberna: { nombre: 'La Taberna', logo: '/logos/taberna.png', prefijo: 'T' },
+  bodegon: { nombre: 'Bodegón', logo: '/logos/bodegon.jpg', prefijo: 'B' },
+};
+// Silueta gris, como en las papeletas, cuando aún no hay foto.
+const SILUETA = `<svg class="silueta" viewBox="0 0 100 108" aria-hidden="true"><rect width="100" height="108" fill="#d9d9d9"/><circle cx="50" cy="40" r="20" fill="#8c8c8c"/><path d="M14 108c2-24 17-36 36-36s34 12 36 36Z" fill="#8c8c8c"/></svg>`;
+
 let token = sessionStorage.getItem('token');
 let votante = JSON.parse(sessionStorage.getItem('votante') || 'null'); // { nombre, cedula }
 let certificado = JSON.parse(localStorage.getItem('certificado') || 'null'); // ya votó en este equipo
@@ -106,25 +115,29 @@ $('#form-registro').addEventListener('submit', async (e) => {
 function entregarPapeleta() {
   $('#saludo').textContent = votante.nombre.split(' ')[0];
   $('#folio').textContent = String(Math.floor(Math.random() * 999999)).padStart(6, '0');
-  $('.microtexto').textContent = 'TABERNAS Y BODEGON 2026 MEJOR COMPAÑERO VOTO UNICO '.repeat(400);
+  $('#pap-fecha').textContent = new Date().toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
   const pap = $('#papeleta');
   pap.classList.remove('depositar');
   $('#cards').classList.remove('bloqueado');
   $('#cards').innerHTML = candidatos
-    .map(
-      (c, i) => `
-      <button class="casillero" data-id="${esc(c.id)}" style="animation-delay:${120 + i * 60}ms" aria-label="Votar por ${esc(c.nombre)}">
+    .map((c, i) => {
+      const t = TIENDAS[c.tienda];
+      const foto = c.foto
+        ? `<img class="foto" src="${esc(c.foto)}" alt="${esc(c.nombre)}" loading="lazy" onerror="this.outerHTML=SILUETA">`
+        : SILUETA;
+      return `
+      <button class="casillero" data-id="${esc(c.id)}" style="animation-delay:${120 + i * 60}ms" aria-label="Votar por ${esc(c.nombre)}${t ? ', ' + t.nombre : ''}">
         <div class="cas-top">
-          <span class="lista">LISTA<b>${esc(c.lista ?? i + 1)}</b></span>
-          <span class="area">${esc(c.cargo || '')}</span>
+          <span class="codigo">${esc(c.codigo)}</span>
+          ${t ? `<img class="tienda-logo ${esc(c.tienda)}" src="${t.logo}" alt="${t.nombre}">` : ''}
         </div>
-        ${foto(c, i, 'foto', 'avatar')}
-        <div class="cas-bottom">
-          <span class="cas-nombre">${esc(c.nombre)}</span>
-          <span class="recuadro"><svg viewBox="0 0 50 50"><path d="M10 10 L40 40"/><path d="M40 10 L10 40"/></svg></span>
+        <div class="marco">${foto}</div>
+        <span class="cas-nombre">${esc(c.nombre)}</span>
+        <div class="cas-voto">
+          <span class="recuadro"><svg viewBox="0 0 60 50" preserveAspectRatio="none"><path d="M12 8 L48 42"/><path d="M48 8 L12 42"/></svg></span>
         </div>
-      </button>`
-    )
+      </button>`;
+    })
     .join('');
   // Reinicia la animación de entrega
   pap.style.animation = 'none';
@@ -306,7 +319,7 @@ function renderResultados(data) {
         <div class="pos">${n > 0 && medallas[pos] ? medallas[pos] : pos + 1}</div>
         ${foto(c, i, 'mini', 'mini')}
         <div>
-          <div class="fila-nombre">${esc(c.nombre)}</div>
+          <div class="fila-nombre">${esc(c.nombre)}${TIENDAS[c.tienda] ? `<img class="mini-tienda ${esc(c.tienda)}" src="${TIENDAS[c.tienda].logo}" alt="${TIENDAS[c.tienda].nombre}">` : ''}</div>
           <div class="barra"><i data-w="${(n / max) * 100}"></i></div>
         </div>
         <div class="votos">${n}<small>${pct}%</small></div>
@@ -389,6 +402,12 @@ function confeti() {
 (async function init() {
   try {
     candidatos = await api('/api/candidatos');
+    const cuenta = {};
+    candidatos.forEach((c) => {
+      const pre = TIENDAS[c.tienda]?.prefijo || 'C';
+      cuenta[pre] = (cuenta[pre] || 0) + 1;
+      c.codigo = c.codigo || pre + cuenta[pre];
+    });
   } catch {
     toast('No se pudo conectar con el servidor.');
   }

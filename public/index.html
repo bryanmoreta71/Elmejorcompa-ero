@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗳️</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Roboto+Condensed:wght@400;700;800&family=Poppins:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -62,30 +62,27 @@
       <p id="error-voto" class="error center" role="alert"></p>
 
       <article id="papeleta" class="papeleta">
-        <div class="microtexto" aria-hidden="true"></div>
+        <div class="marca-agua" aria-hidden="true">TABERNAS Y BODEGÓN</div>
         <header class="pap-head">
-          <div class="pap-top">
-            <span class="pap-escudo" aria-hidden="true">🏆</span>
-            <div class="pap-titles">
-              <small>ELECCIÓN DEL MEJOR COMPAÑERO</small>
-              <h2>TABERNAS Y BODEGÓN</h2>
-              <small>2026</small>
-            </div>
+          <div class="pap-logos">
+            <img src="/logos/bodegon.jpg" alt="Bodegón" class="pap-logo-bodegon" />
+            <span class="pap-escudo" aria-hidden="true">🏆<small>MEJOR<br>COMPAÑERO</small></span>
+            <img src="/logos/taberna.png" alt="La Taberna" class="pap-logo-taberna" />
           </div>
+          <h2 class="pap-titulo">TABERNAS Y BODEGÓN 2026</h2>
+          <p class="pap-subtitulo">ELECCIÓN DEL MEJOR COMPAÑERO<br>LA TABERNA LIQUOR STORE · BODEGÓN WINE LIQUOR BEER</p>
+          <p class="pap-fecha" id="pap-fecha"></p>
           <div class="pap-meta">
-            <span class="folio">N° <b id="folio">000000</b></span>
             <span class="barcode" aria-hidden="true"></span>
+            <span class="folio">N° <b id="folio">000000</b></span>
           </div>
         </header>
-        <div class="pap-instr">
-          <b>INSTRUCCIONES:</b> Marque con una <b>X</b> el casillero de <b>UN SOLO</b> candidato.
-        </div>
+        <div class="pap-banner">SE ELIGE UN (1) MEJOR COMPAÑERO</div>
         <div id="cards" class="casilleros"></div>
         <footer class="pap-foot">
-          <span>VOTO ÚNICO E INTRANSFERIBLE</span>
-          <span>PAPELETA VÁLIDA SOLO PARA ESTA ELECCIÓN</span>
+          <span>Marque con una X el casillero de su candidato</span>
+          <span class="pap-codigo">TYB-2026 · VOTO ÚNICO</span>
         </footer>
-        <div class="marca-agua" aria-hidden="true">VÁLIDO</div>
       </article>
     </section>
 
