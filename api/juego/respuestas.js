@@ -15,6 +15,15 @@ module.exports = handler(async (req, res) => {
     if (!J.norm(v)) return send(res, 400, { error: `Falta responder: ${q.texto}` });
     out[q.id] = v;
   }
-  await J.pipeline([['SET', J.K.resp(id), JSON.stringify(out)], ['SADD', J.K.listos, id]]);
+  const cmds = [['SET', J.K.resp(id), JSON.stringify(out)], ['SADD', J.K.listos, id]];
+  // Foto de cuando era niño (opcional): ya viene achicada desde el celular.
+  const f = body(req).fotoNino;
+  if (f) {
+    if (typeof f !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f) || f.length > 400000) {
+      return send(res, 400, { error: 'La foto no es válida o es muy pesada. Prueba con otra.' });
+    }
+    cmds.push(['SET', J.K.nino(id), f], ['SADD', J.K.ninos, id]);
+  }
+  await J.pipeline(cmds);
   send(res, 200, { ok: true, respuestas: out });
 });

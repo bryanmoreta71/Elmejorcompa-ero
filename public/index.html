@@ -3,148 +3,103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1f4b" />
-  <title>🗳️ Tabernas y Bodegón 2026 · Mejor Compañero</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗳️</text></svg>" />
+  <meta name="theme-color" content="#0b3d24" />
+  <title>🎄 ¿Quién conoce más a quién? · Navidad Tabernas y Bodegón</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Roboto+Condensed:wght@400;700;800&family=Poppins:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/juego/juego.css" />
 </head>
 <body>
-  <div class="tricolor" aria-hidden="true"><i></i><i></i><i></i></div>
-
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-ico">🗳️</span>
-      <div>
-        <strong>Tabernas y Bodegón 2026</strong>
-        <small>Elección del Mejor Compañero</small>
-      </div>
-    </div>
-    <div class="live"><span class="dot"></span><span id="badge-total">0</span> votos</div>
+  <div class="nieve" aria-hidden="true"></div>
+  <header class="top">
+    <div class="marca"><b>🎄 ¿Quién conoce más a quién?</b><small>Navidad 2026 · Tabernas y Bodegón</small></div>
+    <button id="salir" class="salir" hidden>Salir</button>
   </header>
+  <ul class="luces" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+  <div id="contador" class="contador" hidden>
+    <div class="c-txt"><span id="c-txt"></span><b id="c-num"></b></div>
+    <div class="c-barra"><i id="c-barra"></i></div>
+  </div>
 
   <main>
-    <!-- 1. Identificación -->
-    <section id="view-registro" class="view">
-      <div class="intro">
-        <h1>¡Llegó el día de <span class="hl">votar</span>! 🇪🇨</h1>
-        <p>Identifícate, recibe tu papeleta y marca a tu compañero favorito.</p>
+    <!-- Entrar -->
+    <section id="v-entrar" class="view">
+      <div class="hero">
+        <div class="hero-emoji">😈🎄🎁</div>
+        <h1>¿Cuánto conoces a tus compañeros?</h1>
+        <p>Responde unas preguntas sobre ti. Luego gira la ruleta navideña y adivina todo sobre los demás… ¡y sobre Ecuador! 🇪🇨</p>
       </div>
-
-      <form id="form-registro" class="jrv" autocomplete="off" novalidate>
-        <div class="jrv-head">
-          <span>JUNTA RECEPTORA DEL VOTO</span>
-          <span class="jrv-num">JRV 001</span>
+      <form id="f-nombre" class="card">
+        <label>Tu nombre y apellido</label>
+        <input id="nombre" autocomplete="name" placeholder="Ej: Bryan Moreta" maxlength="60" required />
+        <button class="btn">Continuar ➜</button>
+      </form>
+      <form id="f-pin" class="card" hidden>
+        <div class="soyyo">
+          <img id="p-foto" alt="" />
+          <div><small>¿Eres tú?</small><b id="p-nombre"></b><span id="p-tienda" class="tag"></span></div>
         </div>
-        <label class="field">
-          <span>Nombres y apellidos</span>
-          <input id="nombre" type="text" placeholder="Ej: Juan Pérez" maxlength="60" autocapitalize="words" enterkeyhint="next" required />
-        </label>
-        <label class="field">
-          <span>Número de cédula</span>
-          <input id="cedula" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Ej: 1712345678" maxlength="13" enterkeyhint="go" required />
-        </label>
-        <p id="error-registro" class="error" role="alert"></p>
-        <button type="submit" class="btn">Recibir mi papeleta <span aria-hidden="true">→</span></button>
-        <ul class="rules">
-          <li>🪪 Un solo voto por cédula</li>
-          <li>⚡ Votas con un toque</li>
-          <li>📊 Escrutinio en vivo</li>
-        </ul>
+        <label id="pin-label"></label>
+        <input id="pin" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off" placeholder="••••" class="pin" required />
+        <p id="pin-ayuda" class="ayuda"></p>
+        <button class="btn">Entrar 🔓</button>
+        <button type="button" id="no-soy" class="btn ghost">No soy yo</button>
       </form>
     </section>
 
-    <!-- 2. Papeleta -->
-    <section id="view-votar" class="view">
-      <p class="hint">Hola <b id="saludo"></b> 👋 toca el casillero de tu candidato</p>
-      <p id="error-voto" class="error center" role="alert"></p>
-      <p id="aviso-bloqueo" class="aviso-bloqueo"></p>
-
-      <article id="papeleta" class="papeleta">
-        <div class="marca-agua" aria-hidden="true">TABERNAS Y BODEGÓN</div>
-        <header class="pap-head">
-          <div class="pap-logos">
-            <img src="/logos/bodegon.jpg" alt="Bodegón" class="pap-logo-bodegon" />
-            <span class="pap-escudo" aria-hidden="true">🏆<small>MEJOR<br>COMPAÑERO</small></span>
-            <img src="/logos/taberna.png" alt="La Taberna" class="pap-logo-taberna" />
-          </div>
-          <h2 class="pap-titulo">TABERNAS Y BODEGÓN 2026</h2>
-          <p class="pap-subtitulo">ELECCIÓN DEL MEJOR COMPAÑERO<br>LA TABERNA LIQUOR STORE · BODEGÓN WINE LIQUOR BEER</p>
-          <p class="pap-fecha" id="pap-fecha"></p>
-          <div class="pap-meta">
-            <span class="barcode" aria-hidden="true"></span>
-            <span class="folio">N° <b id="folio">000000</b></span>
-          </div>
-        </header>
-        <div class="pap-banner">SE ELIGE UN (1) MEJOR COMPAÑERO</div>
-        <div id="cards" class="casilleros"></div>
-        <footer class="pap-foot">
-          <span>Marque con una X el casillero de su candidato</span>
-          <span class="pap-codigo">TYB-2026 · VOTO ÚNICO</span>
-        </footer>
-      </article>
+    <!-- Cuestionario -->
+    <section id="v-preguntas" class="view" hidden>
+      <div class="titulo"><h2>Hola, <span class="yo-nombre"></span> 🎅</h2><p>Responde sobre ti. Tus compañeros tendrán que adivinarlo. ¡Sé sincero! 🤫</p></div>
+      <form id="f-preguntas"></form>
     </section>
 
-    <!-- 3. Certificado -->
-    <section id="view-gracias" class="view">
-      <div class="urna-wrap" aria-hidden="true">
-        <div class="urna"><div class="ranura"></div><span>URNA</span></div>
+    <!-- Inicio / jugar -->
+    <section id="v-inicio" class="view" hidden>
+      <div class="perfil">
+        <img class="yo-foto" alt="" />
+        <div><b class="yo-nombre"></b><span class="tag yo-tienda"></span></div>
       </div>
-      <article class="certificado">
-        <div class="cert-band"><i></i><i></i><i></i></div>
-        <div class="cert-body">
-          <small>TABERNAS Y BODEGÓN 2026</small>
-          <h2>CERTIFICADO DE VOTACIÓN</h2>
-          <p class="cert-sub">Elección del Mejor Compañero</p>
-          <dl>
-            <dt>Nombre</dt><dd id="cert-nombre">—</dd>
-            <dt>Cédula</dt><dd id="cert-cedula">—</dd>
-            <dt>Fecha</dt><dd id="cert-fecha">—</dd>
-          </dl>
-          <div class="sello">SUFRAGÓ<small>✔ VOTO REGISTRADO</small></div>
-        </div>
-      </article>
-      <button id="compartir" class="btn btn-wa" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Compartir en WhatsApp</button>
-      <p class="center gracias">🎉 ¡Gracias por votar! Tu voto es <b>secreto</b> 🤫</p>
-      <button class="btn btn-sec" data-goto="resultados">Ver escrutinio en vivo 📊</button>
-      <button id="otra-persona" class="link-btn" type="button">¿Otra persona votará en este celular? Toca aquí</button>
+      <div id="aviso-prueba" class="prueba" hidden>🧪 <b>Modo prueba:</b> tus puntos no cuentan para el ranking oficial.</div>
+      <div id="inicio-preguntas" class="card centro" hidden>
+        <div class="big">🎁</div>
+        <h3>¡Tus respuestas están guardadas!</h3>
+        <p>La ruleta se abre <b>sola</b> cuando los 21 hayan respondido. ¡Dile a tus compañeros que respondan las suyas! 👆</p>
+        <button id="editar" class="btn ghost">✏️ Editar mis respuestas</button>
+      </div>
+      <div id="inicio-juego" class="card centro" hidden>
+        <div class="marcador"><div><b id="m-puntos">0</b><small>puntos</small></div><div><b id="m-jugados">0/30</b><small>preguntas</small></div><div><b id="m-comodines">🃏🃏</b><small>comodines</small></div></div>
+        <button id="girar" class="btn girar">🎰 Girar la ruleta</button>
+        <p id="girar-ayuda" class="ayuda"></p>
+      </div>
+      <div id="inicio-cerrado" class="card centro" hidden>
+        <div class="big">🏁</div><h3>¡El juego terminó!</h3><p>Mira el ranking final.</p>
+      </div>
+      <h3 class="sub">Compañeros de tu local</h3>
+      <div id="participacion" class="caritas"></div>
     </section>
 
-    <!-- Urnas cerradas: ganador -->
-    <section id="view-ganador" class="view">
-      <a href="/juego/" class="banner-juego">🎰 <b>Nuevo juego:</b> ¿Quién conoce más a quién? ➜</a>
-      <div class="cerrado-badge">🔒 URNAS CERRADAS</div>
-      <div class="intro small">
-        <p class="g-pre">El Mejor Compañero de Tabernas y Bodegón 2026 es…</p>
-      </div>
-      <div id="ganadores" class="ganadores"></div>
-      <p class="center g-total">Total de votos: <b id="g-total">0</b></p>
-      <div id="votos-publicos"></div>
-      <button class="btn" data-goto="resultados">Ver resultados completos 📊</button>
-      <p class="center g-gracias">¡Gracias a todos por participar! 🙌</p>
+    <!-- Ronda -->
+    <section id="v-ronda" class="view" hidden>
+      <div class="ruleta" id="ruleta"><div class="aro"></div><img id="r-foto" alt="" /><div class="flecha">▼</div></div>
+      <div id="r-nombre" class="r-nombre"></div>
+      <div id="r-progreso" class="progreso"></div>
+      <div id="r-pregunta" class="card" hidden></div>
     </section>
 
-    <!-- 4. Escrutinio -->
-    <section id="view-resultados" class="view">
-      <div class="intro small">
-        <h1>Escrutinio <span class="hl">en vivo</span></h1>
-        <p><b id="total-votos">0</b> votos contados · se actualiza solo</p>
-      </div>
-      <div id="ranking" class="ranking"></div>
-      <h3 class="sub">🧾 Personas que ya sufragaron</h3>
-      <ul id="voters" class="voters"></ul>
+    <!-- Ranking -->
+    <section id="v-ranking" class="view" hidden>
+      <div class="titulo"><h2>🏆 Ranking</h2><p>Un solo ganador: ¿quién conoce más a todos? 🎄</p></div>
+      <ol id="ranking" class="ranking"></ol>
     </section>
   </main>
 
-  <nav class="bottomnav">
-    <button class="nav-btn active" data-view="votar"><span>🗳️</span>Votar</button>
-    <button class="nav-btn" data-view="resultados"><span>📊</span>Escrutinio</button>
+  <nav class="nav" id="nav" hidden>
+    <button data-v="inicio" class="on">🎰<span>Jugar</span></button>
+    <button data-v="ranking">🏆<span>Ranking</span></button>
   </nav>
-
-  <div id="toast" class="toast" role="status"></div>
-  <canvas id="confetti" aria-hidden="true"></canvas>
-  <script src="/app.js"></script>
+  <div id="toast" class="toast"></div>
+  <script src="/juego/juego.js"></script>
 </body>
 </html>

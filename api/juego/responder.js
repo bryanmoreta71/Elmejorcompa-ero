@@ -16,12 +16,23 @@ module.exports = handler(async (req, res) => {
   const r = JSON.parse(raw);
   const { respuesta, paso, accion } = body(req);
   if (Number(paso) !== r.paso) return send(res, 409, { error: 'Esa pregunta ya fue respondida.', ronda: J.publica(r) });
+  r.abierto = r.abierto || {};
+  // El celular avisa cuando muestra la pregunta: desde ahí corre el reloj (recargar no da más tiempo).
+  if (accion === 'abrir') {
+    if (!r.abierto[r.paso]) {
+      r.abierto[r.paso] = Date.now();
+      await J.cmd('SET', C.ronda(id), JSON.stringify(r), 'EX', 60 * 60 * 24 * 7);
+    }
+    return send(res, 200, { restante: J.publica(r).restante });
+  }
+  const abierto = r.abierto[r.paso] || Date.now();
+  const tarde = accion === 'tiempo' || Date.now() - abierto > (J.SEGUNDOS + J.GRACIA) * 1000;
   // Candado: cada pregunta se califica una sola vez aunque toquen dos veces.
   const lock = C.lock(id, r.n, r.paso);
   if (!(await J.cmd('SET', lock, '1', 'NX', 'EX', 3600))) return send(res, 409, { error: 'Esa pregunta ya fue respondida.' });
 
   let reto = null;
-  if (accion === 'comodin') {
+  if (accion === 'comodin' && !tarde) {
     const usados = Number(await J.cmd('HINCRBY', C.comodines, id, 1));
     if (usados > J.COMODINES) {
       await J.pipeline([['HINCRBY', C.comodines, id, -1], ['DEL', lock]]);
@@ -34,7 +45,8 @@ module.exports = handler(async (req, res) => {
   const nombre = r.trivia ? null : J.porId.get(r.target).nombre;
   const correctaTxt = q.tipo === 'nombre' ? nombre : q.tipo === 'opciones' ? q.opciones[q.correcta] : q.muestra;
   let correcto, dada, validas = null;
-  if (accion === 'comodin') { correcto = true; dada = correctaTxt; }
+  if (tarde) { correcto = false; dada = '⏱️ Se acabó el tiempo'; }
+  else if (accion === 'comodin') { correcto = true; dada = correctaTxt; }
   else if (accion === 'nose') { correcto = false; dada = 'No sé'; }
   else if (q.tipo === 'escribir') {
     dada = J.limpiar(respuesta) || '—';
@@ -69,8 +81,9 @@ module.exports = handler(async (req, res) => {
   const h = { a: r.trivia ? `🇪🇨 ${J.TRIVIA.categorias[r.cat].nombre}` : nombre, p: q.tipo === 'nombre' ? '¿Cómo se llama?' : q.texto, d: dada, c: correctaTxt, ok: correcto, m: accion === 'comodin' || accion === 'nose' ? accion : '' };
   const cmds = [['HINCRBY', C.respondidas, id, 1], ['RPUSH', C.historial(id), JSON.stringify(h)]];
   if (correcto) cmds.push(['HINCRBY', C.puntos, id, 1]);
+  if (r.bebe) h.a = '👶 Foto de niño';
   if (reto) cmds.push(['RPUSH', C.retos, JSON.stringify({ id, reto, en: Date.now() })]);
-  if (fin) cmds.push(['SADD', r.trivia ? C.jugT(id) : r.local ? C.jugL(id) : C.jugO(id), r.trivia ? r.tid : r.target], ['DEL', C.ronda(id)]);
+  if (fin) cmds.push(['SADD', r.trivia ? C.jugT(id) : r.bebe ? C.jugB(id) : r.local ? C.jugL(id) : C.jugO(id), r.trivia ? r.tid : r.target], ['DEL', C.ronda(id)]);
   else cmds.push(['SET', C.ronda(id), JSON.stringify(r), 'EX', 60 * 60 * 24 * 7]);
   await J.pipeline(cmds);
   send(res, 200, {
@@ -79,6 +92,8 @@ module.exports = handler(async (req, res) => {
     correctaTxt,
     validas,
     trivia: !!r.trivia,
+    bebe: !!r.bebe,
+    tarde,
     nombre,
     reto,
     fin,

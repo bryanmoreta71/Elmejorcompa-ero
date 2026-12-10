@@ -20,9 +20,9 @@ module.exports = handler(async (req, res) => {
   // Gana quien tenga más puntos; si empatan, el que usó menos comodines.
   jugadores.sort((a, b) => b.puntos - a.puntos || a.comodines - b.comodines || a.nombre.localeCompare(b.nombre));
 
-  // Transparencia: al cerrar, el desglose del 1º, 2º y 3º de cada tienda.
+  // Transparencia: al cerrar, el desglose del 1º, 2º y 3º.
   if (fase === 'cerrado') {
-    const podio = ['taberna', 'bodegon'].flatMap((t) => jugadores.filter((j) => j.tienda === t && j.respondidas).slice(0, 3));
+    const podio = jugadores.filter((j) => j.respondidas).slice(0, 3);
     const hist = await J.pipeline(podio.map((j) => ['LRANGE', C.historial(j.id), 0, -1]));
     podio.forEach((j, i) => (j.desglose = (hist[i] || []).map((x) => JSON.parse(x))));
   }
