@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { body, send, handler } = require('../../lib/common');
 const J = require('../../lib/juego');
+const { seccionLocal } = require('../../lib/seccion-local');
 
 // POST { paso, respuesta }            → responde (texto para el nombre, índice para opciones)
 // POST { paso, accion: "nose" }       → no sé: 0 puntos
@@ -89,6 +90,10 @@ module.exports = handler(async (req, res) => {
     const raw2 = await J.cmd('GET', C.partida(id));
     const p = raw2 ? JSON.parse(raw2) : { cola: [] };
     siguiente = p.cola.shift() || null;
+    if (siguiente && siguiente.local === 'pendiente') {
+      const { seccion, secciones, ruleta, evitar } = siguiente;
+      siguiente = { ...(await seccionLocal(id, ruleta, evitar)), seccion, secciones };
+    }
     cmds.push(['SET', C.partida(id), JSON.stringify(p), 'EX', 60 * 60 * 24 * 30]);
     if (siguiente) cmds.push(['SET', C.ronda(id), JSON.stringify(siguiente), 'EX', 60 * 60 * 24 * 7]);
     else cmds.push(['DEL', C.ronda(id)]);

@@ -10,6 +10,8 @@ module.exports = handler(async (req, res) => {
     ['GET', J.K.resp(id)], ['GET', C.ronda(id)], ['HGET', C.puntos, id], ['HGET', C.respondidas, id],
     ['HGET', C.comodines, id], ['SMEMBERS', J.K.listos], ['SISMEMBER', J.K.ninos, id], ['EXISTS', C.partida(id)],
   ]);
+  let r = ronda ? JSON.parse(ronda) : null;
+  if (r && (!r.seccion || !Number(partida))) r = null; // ronda vieja de una versión anterior: no se muestra
   send(res, 200, {
     fase,
     prueba: !!(m && m.prueba),
@@ -19,11 +21,11 @@ module.exports = handler(async (req, res) => {
     preguntas: J.PREGUNTAS.map(({ id, texto, relleno }) => ({ id, texto, sugerencias: relleno })),
     respuestas: resp ? JSON.parse(resp) : null,
     fotoNino: Number(nino) ? J.fotoNino(id) : null,
-    ronda: m ? J.publica(ronda && JSON.parse(ronda)) : null,
+    ronda: m ? J.publica(r) : null,
     puntos: Number(puntos || 0),
     respondidas: Number(respondidas || 0),
     total: J.TOTAL_JUEGO,
-    terminado: !!Number(partida) && !ronda,
+    terminado: !!Number(partida) && !r,
     comodines: J.COMODINES - Number(comodines || 0),
     listos: (listos || []).length,
     participantes: J.candidatos.length,
