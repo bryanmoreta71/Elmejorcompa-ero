@@ -3,7 +3,7 @@
   {"id": "jessica-orellana", "nombre": "Jessica Orellana", "tienda": "taberna", "local": "Taberna Hilton", "foto": "/fotos/jessica-orellana.jpg"},
   {"id": "cesar-murillo", "nombre": "César Murillo", "tienda": "taberna", "local": "Taberna Hilton", "foto": "/fotos/cesar-murillo.jpg"},
   {"id": "andres-rambay", "nombre": "Andrés Rambay", "tienda": "taberna", "local": "Taberna Hilton", "foto": "/fotos/andres-rambay.jpg"},
-  {"id": "bernardo-guillen", "nombre": "Bernardo Guillen", "tienda": "taberna", "local": "Chofer (todas)", "foto": "/fotos/bernardo-guillen.jpg", "fotoGanador": "/fotos/bernardo-guillen-ganador.jpg"},
+  {"id": "bernardo-guillen", "nombre": "Bernardo Guillen", "tienda": "taberna", "local": "Chofer", "conoceA": ["Taberna Samborondón", "Taberna Hilton", "Taberna Urdesa", "Bodegón Entre Ríos", "Bodegón Plaza Pacífico"], "foto": "/fotos/bernardo-guillen.jpg", "fotoGanador": "/fotos/bernardo-guillen-ganador.jpg"},
   {"id": "sindy-ponce", "nombre": "Sindy Ponce", "tienda": "taberna", "local": "Taberna Samborondón", "foto": "/fotos/sindy-ponce.jpg"},
   {"id": "abel-guerrero", "nombre": "Abel Guerrero", "tienda": "taberna", "local": "Taberna Samborondón", "foto": "/fotos/abel-guerrero.jpg"},
   {"id": "bryan-moreta", "nombre": "Bryan Moreta", "tienda": "taberna", "local": "Taberna Samborondón", "foto": "/fotos/bryan-moreta.jpg"},
