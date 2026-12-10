@@ -11,6 +11,7 @@ module.exports = handler(async (req, res) => {
   send(res, 200, {
     fase: J.FASE,
     yo: J.perfil(id),
+    companeros: J.companeros(id).map((c) => c.nombre),
     preguntas: J.PREGUNTAS.map(({ id, texto, relleno }) => ({ id, texto, sugerencias: relleno })),
     respuestas: resp ? JSON.parse(resp) : null,
     ronda: J.FASE === 'juego' ? J.publica(ronda && JSON.parse(ronda)) : null,

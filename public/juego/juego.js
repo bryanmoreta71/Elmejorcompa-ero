@@ -40,7 +40,7 @@ $('#f-nombre').onsubmit = async (e) => {
     candidato = await api('entrar', { nombre: $('#nombre').value });
     $('#p-foto').src = candidato.foto;
     $('#p-nombre').textContent = candidato.nombre;
-    $('#p-tienda').textContent = TIENDA[candidato.tienda];
+    $('#p-tienda').textContent = candidato.local || TIENDA[candidato.tienda];
     $('#pin-label').textContent = candidato.registrado ? 'Escribe tu PIN' : 'Crea un PIN de 4 números';
     $('#pin-ayuda').textContent = candidato.registrado
       ? 'Si olvidaste tu PIN, avísale al organizador.'
@@ -74,7 +74,7 @@ async function cargar() {
   $('#salir').hidden = false; $('#nav').hidden = false;
   $$('.yo-nombre').forEach((x) => (x.textContent = E.yo.nombre.split(' ')[0]));
   $$('.yo-foto').forEach((x) => (x.src = E.yo.foto));
-  $$('.yo-tienda').forEach((x) => (x.textContent = TIENDA[E.yo.tienda]));
+  $$('.yo-tienda').forEach((x) => (x.textContent = E.yo.local || TIENDA[E.yo.tienda]));
   $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === E.yo.tienda));
   if (!E.respuestas && E.fase !== 'cerrado') return cuestionario();
   if (E.ronda) return mostrarRonda(E.ronda, E.ronda.paso > 0);
@@ -128,7 +128,8 @@ function inicio() {
 async function cargarParticipacion() {
   try {
     const r = await api('ranking');
-    const mios = r.jugadores.filter((j) => j.tienda === E.yo.tienda).sort((a, b) => b.listo - a.listo || a.nombre.localeCompare(b.nombre));
+    const cerca = new Set([...E.companeros, E.yo.nombre]);
+    const mios = r.jugadores.filter((j) => cerca.has(j.nombre)).sort((a, b) => b.listo - a.listo || a.nombre.localeCompare(b.nombre));
     const listos = mios.filter((j) => j.listo).length;
     $('#participacion').innerHTML = `<p class="ayuda">${listos} de ${mios.length} ya respondieron</p>` + mios.map((j) =>
       `<div class="carita ${j.listo ? 'ok' : ''}"><img src="${j.foto}" alt="" loading="lazy" /><span>${esc(j.nombre.split(' ')[0])}</span><i>${j.listo ? '✅' : j.registrado ? '✏️' : '⏳'}</i></div>`).join('');
@@ -239,15 +240,16 @@ async function cargarRanking() {
     const r = await api('ranking');
     const lista = r.jugadores.filter((j) => j.tienda === t);
     const medalla = ['🥇', '🥈', '🥉'];
+    const top = (j, i) => jugando && j.respondidas && i < 3;
     const jugando = r.fase !== 'preguntas';
     $('#ranking').innerHTML = lista.map((j, i) => `
-      <li class="${jugando && j.puntos && i < 3 ? 'podio' : ''}">
-        <span class="pos">${jugando && j.puntos && i < 3 ? medalla[i] : i + 1}</span>
+      <li class="${top(j, i) ? 'podio' : ''}">
+        <span class="pos">${top(j, i) ? medalla[i] : i + 1}</span>
         <img src="${j.foto}" alt="" loading="lazy" />
         <div class="info"><b>${esc(j.nombre)}</b><small>${jugando
-          ? `${j.jugados}/${j.posibles} compañeros · ${j.respondidas ? Math.round((j.puntos / j.respondidas) * 100) : 0}% aciertos`
-          : j.listo ? '✅ Ya respondió' : j.registrado ? '✏️ Respondiendo…' : '⏳ No ha entrado'}</small></div>
-        ${jugando ? `<span class="pts">${j.puntos}<small>pts</small></span>` : ''}
+          ? `${esc(j.local)} · ${j.puntos} pts · ${j.jugados}/${j.posibles} compañeros`
+          : `${esc(j.local)} · ${j.listo ? '✅ Ya respondió' : j.registrado ? '✏️ Respondiendo…' : '⏳ No ha entrado'}`}</small></div>
+        ${jugando ? `<span class="pts">${j.porcentaje}%<small>aciertos</small></span>` : ''}
       </li>`).join('');
   } catch (err) { toast(err.message); }
 }
