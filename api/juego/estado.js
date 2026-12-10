@@ -18,6 +18,6 @@ module.exports = handler(async (req, res) => {
     puntos: Number(puntos || 0),
     respondidas: Number(respondidas || 0),
     jugados: Number(jugados || 0),
-    posibles: (listos || []).filter((x) => mios.has(x)).length,
+    posibles: J.posibles(id, new Set(listos || [])),
   });
 });

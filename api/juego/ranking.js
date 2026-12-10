@@ -17,11 +17,11 @@ module.exports = handler(async (req, res) => {
     registrado: !!Number(out[3 + i]), listo: listos.has(c.id),
     puntos: Number(pts[c.id] || 0), respondidas: Number(resp[c.id] || 0),
     jugados: Number(out[3 + ids.length + i] || 0),
-    posibles: J.companeros(c.id).filter((x) => listos.has(x.id)).length,
+    posibles: J.posibles(c.id, listos),
   }));
-  // Justo aunque los locales tengan distinto número de personas: primero % de aciertos, luego puntos.
+  // Gana quien tenga más puntos; si empatan, el de mejor % de aciertos.
   const pct = (j) => (j.respondidas ? j.puntos / j.respondidas : 0);
   jugadores.forEach((j) => (j.porcentaje = Math.round(pct(j) * 100)));
-  jugadores.sort((a, b) => pct(b) - pct(a) || b.puntos - a.puntos || a.nombre.localeCompare(b.nombre));
+  jugadores.sort((a, b) => b.puntos - a.puntos || pct(b) - pct(a) || a.nombre.localeCompare(b.nombre));
   send(res, 200, { fase: J.FASE, jugadores });
 });

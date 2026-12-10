@@ -120,7 +120,7 @@ function inicio() {
   const quedan = E.posibles - E.jugados;
   $('#girar').disabled = quedan <= 0;
   $('#girar-ayuda').textContent = quedan > 0
-    ? `Te quedan ${quedan} compañero${quedan === 1 ? '' : 's'} por adivinar. Cada uno sale una sola vez.`
+    ? `Te quedan ${quedan} por adivinar. A los de tu local: nombre + 3 preguntas. A los de otros locales: solo el nombre.`
     : '🎉 Ya jugaste con todos los que respondieron. Vuelve más tarde por si alguien nuevo se une.';
   ver('inicio');
   cargarParticipacion();
@@ -247,9 +247,9 @@ async function cargarRanking() {
         <span class="pos">${top(j, i) ? medalla[i] : i + 1}</span>
         <img src="${j.foto}" alt="" loading="lazy" />
         <div class="info"><b>${esc(j.nombre)}</b><small>${jugando
-          ? `${esc(j.local)} · ${j.puntos} pts · ${j.jugados}/${j.posibles} compañeros`
+          ? `${esc(j.local)} · ${j.jugados}/${j.posibles} adivinados · ${j.porcentaje}% aciertos`
           : `${esc(j.local)} · ${j.listo ? '✅ Ya respondió' : j.registrado ? '✏️ Respondiendo…' : '⏳ No ha entrado'}`}</small></div>
-        ${jugando ? `<span class="pts">${j.porcentaje}%<small>aciertos</small></span>` : ''}
+        ${jugando ? `<span class="pts">${j.puntos}<small>pts</small></span>` : ''}
       </li>`).join('');
   } catch (err) { toast(err.message); }
 }

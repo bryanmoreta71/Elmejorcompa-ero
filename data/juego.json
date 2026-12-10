@@ -1,5 +1,7 @@
 {
-  "fase": "preguntas",
+  "fase": "juego",
   "_fases": "preguntas → cada uno responde sobre sí mismo | juego → ruleta y ranking | cerrado → solo ranking",
-  "pinReset": {}
+  "pinReset": {},
+  "partida": "prueba1",
+  "_partida": "Cambiar partida (p. ej. a oficial) = puntajes en cero; usuarios y respuestas se mantienen"
 }
