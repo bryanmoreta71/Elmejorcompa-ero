@@ -374,3 +374,9 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 14px calc(96px + var(--sa
 /* Foto especial del ganador (vertical, de cuerpo entero) */
 .g-foto.especial { width: 100%; max-width: 280px; height: auto; aspect-ratio: 3 / 4; border-radius: 16px; }
 .g-foto.especial img { object-position: center 18%; }
+/* Votos públicos al cerrar */
+#votos-publicos { margin: 6px 0 22px; }
+.grupo-votos { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 12px; margin-bottom: 12px; }
+.grupo-votos.del-ganador { background: rgba(255,209,0,.14); border-color: rgba(255,209,0,.55); }
+.grupo-votos h4 { margin: 2px 4px 10px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; }
+.grupo-votos h4 span { font-size: .78rem; opacity: .8; white-space: nowrap; }

@@ -312,10 +312,30 @@ $('#compartir').addEventListener('click', async () => {
 
 // ---------- 4. Escrutinio (se actualiza cada pocos segundos) ----------
 // ---------- Urnas cerradas: ganador ----------
+const nombreDe = (id) => (candidatos.find((c) => c.id === id) || {}).nombre || id;
+
+// Lista pública de votos, agrupada por candidato (solo con urnas cerradas)
+function renderVotosPublicos(data, ganadoresIds) {
+  const grupos = {};
+  for (const v of data.votantes) if (v.votoPor) (grupos[v.votoPor] ||= []).push(v);
+  const orden = Object.keys(grupos).sort((a, b) => grupos[b].length - grupos[a].length);
+  const fila = (v) => `<li><span class="v-ini">${esc(iniciales(v.nombre))}</span><div><div class="v-nombre">${esc(v.nombre)}</div><div class="v-det">CI ${esc(v.cedula)}</div></div><span class="v-hora">${esc(fecha(v.votoEn))}</span></li>`;
+  const bloque = (id, titulo) => `
+    <div class="grupo-votos ${ganadoresIds.includes(id) ? 'del-ganador' : ''}">
+      <h4>${titulo} <span>${grupos[id].length} voto${grupos[id].length > 1 ? 's' : ''}</span></h4>
+      <ul class="voters">${grupos[id].map(fila).join('')}</ul>
+    </div>`;
+  $('#votos-publicos').innerHTML = orden.length
+    ? `<h3 class="sub">🔓 Votos públicos: quién votó por quién</h3>` +
+      orden.map((id) => bloque(id, `${ganadoresIds.includes(id) ? '🏆 ' : ''}Votaron por ${esc(nombreDe(id))}`)).join('')
+    : '';
+}
+
 function renderGanador(data) {
   const max = Math.max(0, ...Object.values(data.counts));
   const ganadores = max > 0 ? candidatos.map((c, i) => ({ c, i })).filter(({ c }) => (data.counts[c.id] || 0) === max) : [];
   $('#g-total').textContent = data.total;
+  renderVotosPublicos(data, ganadores.map(({ c }) => c.id));
   $('.g-pre').textContent = ganadores.length > 1
     ? `¡EMPATE! Los Mejores Compañeros de Tabernas y Bodegón 2026 son…`
     : 'El Mejor Compañero de Tabernas y Bodegón 2026 es…';
@@ -385,7 +405,7 @@ function renderResultados(data) {
           <span class="v-ini">${esc(iniciales(v.nombre))}</span>
           <div>
             <div class="v-nombre">${esc(v.nombre)}</div>
-            <div class="v-det">CI ${esc(v.cedula)} · <b>✔ Ya sufragó</b></div>
+            <div class="v-det">CI ${esc(v.cedula)} · ${v.votoPor ? `votó por <b>${esc(nombreDe(v.votoPor))}</b>` : '<b>✔ Ya sufragó</b>'}</div>
           </div>
           <span class="v-hora">${esc(fecha(v.votoEn))}</span>
         </li>`
