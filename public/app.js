@@ -326,7 +326,9 @@ function renderGanador(data) {
         return `
         <article class="ganador">
           <div class="g-corona">🏆</div>
-          <div class="g-foto">${c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nombre)}" onerror="this.outerHTML=SILUETA">` : SILUETA}</div>
+          ${c.fotoGanador
+            ? `<div class="g-foto especial"><img src="${esc(c.fotoGanador)}" alt="${esc(c.nombre)}"></div>`
+            : `<div class="g-foto">${c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nombre)}" onerror="this.outerHTML=SILUETA">` : SILUETA}</div>`}
           <h2 class="g-nombre">${esc(c.nombre)}</h2>
           ${t ? `<img class="g-tienda ${esc(c.tienda)}" src="${t.logo}" alt="${t.nombre}">` : ''}
           <div class="g-votos"><b>${max}</b> votos · ${pct}%</div>

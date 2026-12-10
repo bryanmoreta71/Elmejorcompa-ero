@@ -371,3 +371,6 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 14px calc(96px + var(--sa
 .g-total { opacity: .8; margin: 0 0 14px; }
 .g-gracias { margin-top: 16px; opacity: .85; }
 .urnas-cerradas .dot { background: #ef3340; animation: none; box-shadow: none; }
+/* Foto especial del ganador (vertical, de cuerpo entero) */
+.g-foto.especial { width: 100%; max-width: 280px; height: auto; aspect-ratio: 3 / 4; border-radius: 16px; }
+.g-foto.especial img { object-position: center 18%; }
