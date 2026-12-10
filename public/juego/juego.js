@@ -145,21 +145,27 @@ $('#f-preguntas').onsubmit = async (e) => {
   btn.disabled = false;
 };
 $('#editar').onclick = cuestionario;
+$('#ver-ranking').onclick = () => ver('ranking');
+$('#otra-vez').onclick = () => $('#girar').click();
 
 // ---------- Inicio ----------
 function inicio() {
   $('#aviso-prueba').hidden = !E.prueba;
   $('#inicio-preguntas').hidden = E.fase !== 'preguntas' || E.prueba;
-  $('#inicio-juego').hidden = !E.puedeJugar;
+  $('#inicio-juego').hidden = !E.puedeJugar || E.terminado;
+  $('#inicio-fin').hidden = !E.terminado;
+  $('#otra-vez').hidden = !E.prueba;
+  if (E.terminado) {
+    $('#f-puntos').textContent = E.puntos;
+    if (E.prueba) $('#f-lugar').textContent = '🧪'; else api('ranking').then((r) => { const i = r.jugadores.findIndex((j) => j.nombre === E.yo.nombre); $('#f-lugar').textContent = i >= 0 ? `#${i + 1}` : '–'; }).catch(() => {});
+  }
   $('#inicio-cerrado').hidden = E.fase !== 'cerrado';
   $('#m-puntos').textContent = E.puntos;
   $('#m-jugados').textContent = `${E.respondidas}/${E.total}`;
   $('#m-comodines').textContent = '🃏'.repeat(E.comodines) || '—';
   const quedan = E.total - E.respondidas;
-  $('#girar').disabled = quedan <= 0;
-  $('#girar-ayuda').innerHTML = quedan > 0
-    ? `Te quedan <b>${quedan}</b> preguntas: de tus compañeros 👥, fotos de niños 👶 y de Ecuador 🇪🇨.<br>⏱️ Tienes <b>15 segundos</b> por pregunta.`
-    : '🏁 ¡Terminaste! Mira cómo vas en el ranking.';
+  $('#girar').disabled = false;
+  $('#girar-ayuda').innerHTML = `Un solo giro y respondes todo seguido: <b>6 secciones</b> con compañeros 👥, fotos de niños 👶 y Ecuador 🇪🇨.<br>⏱️ <b>15 segundos</b> por pregunta. ¡No hay segunda oportunidad!`;
   ver('inicio');
   cargarParticipacion();
 }
@@ -197,8 +203,11 @@ function catImg(c) {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
-async function mostrarRonda(ronda, sinAnimacion) {
+const SECC = ['', '👤 Adivina quién es', '🇪🇨 Ecuador', '🏠 Tu compañero de local', '🇪🇨 Ecuador', '👶 Foto de niño', '🇪🇨 Ecuador'];
+async function mostrarRonda(ronda, sinAnimacion, corta) {
   ver('ronda');
+  $('#r-seccion').innerHTML = `<span>Sección <b>${ronda.seccion}</b> de ${ronda.secciones}</span>` +
+    `<div>${Array.from({ length: ronda.secciones }, (_, i) => `<i class="${i + 1 < ronda.seccion ? 'hecho' : i + 1 === ronda.seccion ? 'actual' : ''}"></i>`).join('')}</div>`;
   $('#r-pregunta').hidden = true;
   $('#r-nombre').textContent = ronda.trivia ? `🇪🇨 ${ronda.cat.nombre}` : ronda.bebe ? '👶 ¿Quién es de chiquito?' : ronda.nombre || '???';
   pintarProgreso(ronda);
@@ -207,7 +216,7 @@ async function mostrarRonda(ronda, sinAnimacion) {
     $('#ruleta').classList.add('girando');
     await precargar(ronda.ruleta);
     const fotos = [...ronda.ruleta, ...CATS.map(catImg)].sort(() => Math.random() - 0.5);
-    const pasos = 26;
+    const pasos = corta ? 14 : 26;
     for (let i = 0; i < pasos; i++) {
       foto.src = fotos[i % fotos.length];
       if (navigator.vibrate && i % 3 === 0) navigator.vibrate(8);
@@ -310,11 +319,11 @@ async function responder(r, datos, btn) {
     const sig = document.createElement('button');
     sig.className = 'btn';
     if (res.fin) {
-      sig.textContent = '🎰 Continuar';
+      sig.textContent = res.siguiente ? 'Siguiente sección ➜' : '🏁 Ver mi resultado';
       const sobre = res.trivia ? 'en la pregunta de Ecuador 🇪🇨' : res.bebe ? `con la foto de ${esc(res.nombre.split(' ')[0])} 👶` : 'con ' + esc(res.nombre.split(' ')[0]);
       box.lastElementChild.insertAdjacentHTML('afterend', `<div class="resumen">Acertaste <b>${res.aciertos} de ${res.total}</b> ${sobre} ${['😬', '😅', '🙂', '😎', '🤩'][Math.round((res.aciertos / res.total) * 4)]}</div>`);
       if (res.aciertos === res.total && !res.reto) nevada();
-      sig.onclick = cargar;
+      sig.onclick = res.siguiente ? () => mostrarRonda(res.siguiente, false, true) : () => { nevada(); cargar(); };
     } else {
       sig.textContent = 'Siguiente ➜';
       sig.onclick = () => { pintarProgreso(res.ronda); pintarPregunta(res.ronda); };

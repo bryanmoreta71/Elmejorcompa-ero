@@ -6,9 +6,9 @@ module.exports = handler(async (req, res) => {
   const fase = await J.faseActual();
   const m = J.modo(fase, id);
   const C = J.claves(m ? m.prueba : false);
-  const [resp, ronda, puntos, respondidas, comodines, listos, nino] = await J.pipeline([
+  const [resp, ronda, puntos, respondidas, comodines, listos, nino, partida] = await J.pipeline([
     ['GET', J.K.resp(id)], ['GET', C.ronda(id)], ['HGET', C.puntos, id], ['HGET', C.respondidas, id],
-    ['HGET', C.comodines, id], ['SMEMBERS', J.K.listos], ['SISMEMBER', J.K.ninos, id],
+    ['HGET', C.comodines, id], ['SMEMBERS', J.K.listos], ['SISMEMBER', J.K.ninos, id], ['EXISTS', C.partida(id)],
   ]);
   send(res, 200, {
     fase,
@@ -23,6 +23,7 @@ module.exports = handler(async (req, res) => {
     puntos: Number(puntos || 0),
     respondidas: Number(respondidas || 0),
     total: J.TOTAL_JUEGO,
+    terminado: !!Number(partida) && !ronda,
     comodines: J.COMODINES - Number(comodines || 0),
     listos: (listos || []).length,
     participantes: J.candidatos.length,

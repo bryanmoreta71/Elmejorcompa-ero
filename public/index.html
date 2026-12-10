@@ -69,9 +69,16 @@
         <button id="editar" class="btn ghost">✏️ Editar mis respuestas</button>
       </div>
       <div id="inicio-juego" class="card centro" hidden>
-        <div class="marcador"><div><b id="m-puntos">0</b><small>puntos</small></div><div><b id="m-jugados">0/30</b><small>preguntas</small></div><div><b id="m-comodines">🃏🃏</b><small>comodines</small></div></div>
-        <button id="girar" class="btn girar">🎰 Girar la ruleta</button>
+        <div class="marcador"><div><b id="m-puntos">0</b><small>puntos</small></div><div><b id="m-jugados">0/9</b><small>preguntas</small></div><div><b id="m-comodines">🃏🃏</b><small>comodines</small></div></div>
+        <button id="girar" class="btn girar">🎰 Girar y empezar</button>
         <p id="girar-ayuda" class="ayuda"></p>
+      </div>
+      <div id="inicio-fin" class="card centro final" hidden>
+        <div class="big">🏁</div>
+        <h3>¡Terminaste tu partida!</h3>
+        <div class="marcador"><div><b id="f-puntos">0</b><small>de 9 puntos</small></div><div><b id="f-lugar">–</b><small>lugar</small></div></div>
+        <button id="ver-ranking" class="btn">🏆 Ver el ranking</button>
+        <button id="otra-vez" class="btn ghost" hidden>🧪 Jugar otra vez (prueba)</button>
       </div>
       <div id="inicio-cerrado" class="card centro" hidden>
         <div class="big">🏁</div><h3>¡El juego terminó!</h3><p>Mira el ranking final.</p>
@@ -82,6 +89,7 @@
 
     <!-- Ronda -->
     <section id="v-ronda" class="view" hidden>
+      <div id="r-seccion" class="seccion"></div>
       <div class="ruleta" id="ruleta"><div class="aro"></div><img id="r-foto" alt="" /><div class="flecha">▼</div></div>
       <div id="r-nombre" class="r-nombre"></div>
       <div id="r-progreso" class="progreso"></div>

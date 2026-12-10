@@ -83,8 +83,16 @@ module.exports = handler(async (req, res) => {
   if (correcto) cmds.push(['HINCRBY', C.puntos, id, 1]);
   if (r.bebe) h.a = '👶 Foto de niño';
   if (reto) cmds.push(['RPUSH', C.retos, JSON.stringify({ id, reto, en: Date.now() })]);
-  if (fin) cmds.push(['SADD', r.trivia ? C.jugT(id) : r.bebe ? C.jugB(id) : r.local ? C.jugL(id) : C.jugO(id), r.trivia ? r.tid : r.target], ['DEL', C.ronda(id)]);
-  else cmds.push(['SET', C.ronda(id), JSON.stringify(r), 'EX', 60 * 60 * 24 * 7]);
+  // Al terminar una sección, la siguiente de la partida pasa a ser la actual (sin volver a girar).
+  let siguiente = null;
+  if (fin) {
+    const raw2 = await J.cmd('GET', C.partida(id));
+    const p = raw2 ? JSON.parse(raw2) : { cola: [] };
+    siguiente = p.cola.shift() || null;
+    cmds.push(['SET', C.partida(id), JSON.stringify(p), 'EX', 60 * 60 * 24 * 30]);
+    if (siguiente) cmds.push(['SET', C.ronda(id), JSON.stringify(siguiente), 'EX', 60 * 60 * 24 * 7]);
+    else cmds.push(['DEL', C.ronda(id)]);
+  } else cmds.push(['SET', C.ronda(id), JSON.stringify(r), 'EX', 60 * 60 * 24 * 7]);
   await J.pipeline(cmds);
   send(res, 200, {
     correcto,
@@ -100,5 +108,7 @@ module.exports = handler(async (req, res) => {
     aciertos: r.aciertos,
     total: r.preguntas.length,
     ronda: fin ? null : J.publica(r),
+    siguiente: siguiente ? J.publica(siguiente) : null,
+    terminado: fin && !siguiente,
   });
 });

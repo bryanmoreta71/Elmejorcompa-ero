@@ -190,3 +190,14 @@ h2 { font-family: 'Mountains of Christmas', 'Archivo Black', cursive; font-weigh
   border-radius: 14px; font-weight: 600; max-width: 90vw; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); opacity: 0; pointer-events: none; transition: .25s; text-align: center; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 .confeti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+
+/* Secciones de la partida */
+.seccion { text-align: center; margin: 4px 0 30px; }
+.seccion span { font-size: 14px; color: #d7eadc; }
+.seccion span b { color: var(--oro); font-size: 16px; }
+.seccion div { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+.seccion i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .15); border: 2px solid rgba(255, 255, 255, .25); }
+.seccion i.hecho { background: var(--grinch); border-color: var(--grinch); }
+.seccion i.actual { background: var(--oro); border-color: #fff; box-shadow: 0 0 12px var(--oro); }
+.final h3 { font-size: 22px; }
+.final .marcador { margin: 12px 0 4px; }
