@@ -3,21 +3,27 @@ const J = require('../../lib/juego');
 
 module.exports = handler(async (req, res) => {
   const id = await J.sesion(req);
-  const [resp, ronda, puntos, respondidas, jugados, listos] = await J.pipeline([
-    ['GET', J.K.resp(id)], ['GET', J.K.ronda(id)], ['HGET', J.K.puntos, id], ['HGET', J.K.respondidas, id],
-    ['SCARD', J.K.jugados(id)], ['SMEMBERS', J.K.listos],
+  const fase = await J.faseActual();
+  const m = J.modo(fase, id);
+  const C = J.claves(m ? m.prueba : false);
+  const [resp, ronda, puntos, respondidas, comodines, listos] = await J.pipeline([
+    ['GET', J.K.resp(id)], ['GET', C.ronda(id)], ['HGET', C.puntos, id], ['HGET', C.respondidas, id],
+    ['HGET', C.comodines, id], ['SMEMBERS', J.K.listos],
   ]);
-  const mios = new Set(J.companeros(id).map((c) => c.id));
   send(res, 200, {
-    fase: J.FASE,
+    fase,
+    prueba: !!(m && m.prueba),
+    puedeJugar: !!m,
     yo: J.perfil(id),
     companeros: J.companeros(id).map((c) => c.nombre),
     preguntas: J.PREGUNTAS.map(({ id, texto, relleno }) => ({ id, texto, sugerencias: relleno })),
     respuestas: resp ? JSON.parse(resp) : null,
-    ronda: J.FASE === 'juego' ? J.publica(ronda && JSON.parse(ronda)) : null,
+    ronda: m ? J.publica(ronda && JSON.parse(ronda)) : null,
     puntos: Number(puntos || 0),
     respondidas: Number(respondidas || 0),
-    jugados: Number(jugados || 0),
-    posibles: J.posibles(id, new Set(listos || [])),
+    total: J.TOTAL,
+    comodines: J.COMODINES - Number(comodines || 0),
+    listos: (listos || []).length,
+    participantes: J.candidatos.length,
   });
 });

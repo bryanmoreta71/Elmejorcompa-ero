@@ -16,6 +16,10 @@
     <div class="marca">🎰 <b>¿Quién conoce más a quién?</b><small>Tabernas y Bodegón 2026</small></div>
     <button id="salir" class="salir" hidden>Salir</button>
   </header>
+  <div id="contador" class="contador" hidden>
+    <div class="c-txt"><span id="c-txt"></span><b id="c-num"></b></div>
+    <div class="c-barra"><i id="c-barra"></i></div>
+  </div>
 
   <main>
     <!-- Entrar -->
@@ -55,14 +59,15 @@
         <img class="yo-foto" alt="" />
         <div><b class="yo-nombre"></b><span class="tag yo-tienda"></span></div>
       </div>
+      <div id="aviso-prueba" class="prueba" hidden>🧪 <b>Modo prueba:</b> tus puntos no cuentan para el ranking oficial.</div>
       <div id="inicio-preguntas" class="card centro" hidden>
         <div class="big">✅</div>
         <h3>¡Tus respuestas están guardadas!</h3>
-        <p>El juego se abre pronto. Mientras tanto, dile a tus compañeros que respondan las suyas: <b>entre más respondan, más gente para adivinar.</b></p>
+        <p>La ruleta se abre <b>sola</b> cuando los 21 hayan respondido. ¡Dile a tus compañeros que respondan las suyas! 👆</p>
         <button id="editar" class="btn ghost">✏️ Editar mis respuestas</button>
       </div>
       <div id="inicio-juego" class="card centro" hidden>
-        <div class="marcador"><div><b id="m-puntos">0</b><small>puntos</small></div><div><b id="m-jugados">0/0</b><small>adivinados</small></div></div>
+        <div class="marcador"><div><b id="m-puntos">0</b><small>puntos</small></div><div><b id="m-jugados">0/20</b><small>preguntas</small></div><div><b id="m-comodines">🃏🃏</b><small>comodines</small></div></div>
         <button id="girar" class="btn girar">🎰 Girar la ruleta</button>
         <p id="girar-ayuda" class="ayuda"></p>
       </div>

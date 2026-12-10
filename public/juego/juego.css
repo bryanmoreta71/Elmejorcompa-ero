@@ -127,3 +127,32 @@ h2 { font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 24px
   border-radius: 14px; font-weight: 600; max-width: 90vw; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); opacity: 0; pointer-events: none; transition: .25s; text-align: center; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 .confeti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+
+/* Contador */
+.contador { max-width: 520px; margin: 10px auto 0; padding: 0 16px; }
+.c-txt { display: flex; justify-content: space-between; font-size: 13px; color: #d8d3f3; margin-bottom: 5px; }
+.c-txt b { color: #fff; }
+.c-barra { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.c-barra i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--amarillo), #22c55e); transition: width .8s; }
+.contador.lleno .c-txt { color: #86efac; font-weight: 700; }
+.prueba { background: #fef3c7; color: #92400e; border-radius: 14px; padding: 10px 14px; margin-top: 14px; font-size: 14px; }
+.marcador b#m-comodines { font-size: 24px; line-height: 36px; }
+/* No sé / comodín */
+.extras { display: flex; gap: 8px; margin-top: 12px; }
+.extras button { flex: 1; border: 2px dashed #d6d1ee; background: #fff; color: var(--muted); border-radius: 12px; padding: 10px; font-weight: 700; font-size: 14px; }
+.extras .comodin { border-color: var(--morado); color: var(--morado); }
+.extras button:disabled { opacity: .4; }
+.reto { margin-top: 10px; padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #7c3aed, #ef3340); color: #fff; text-align: center; }
+.reto small { display: block; font-weight: 800; letter-spacing: 1px; opacity: .85; }
+.reto b { font-size: 17px; }
+/* Desglose del podio */
+.ranking li.abre { cursor: pointer; }
+.ranking .info em { display: block; font-style: normal; font-size: 12px; color: var(--morado); font-weight: 700; }
+.ranking li.desglose { display: block; background: #f7f5ff; margin-top: -4px; padding: 8px 10px; }
+.ranking li.desglose[hidden] { display: none; }
+.d { display: flex; gap: 10px; align-items: flex-start; padding: 7px 4px; border-bottom: 1px solid #ebe8f7; font-size: 14px; }
+.d:last-child { border-bottom: 0; }
+.d > span { flex: none; width: 34px; text-align: center; font-weight: 800; border-radius: 8px; padding: 2px 0; }
+.d.ok > span { background: #dcfce7; color: var(--ok); }
+.d.no > span { background: #fee2e2; color: var(--err); }
+.d small { display: block; color: var(--muted); font-size: 12px; }

@@ -112,16 +112,18 @@ $('#editar').onclick = cuestionario;
 
 // ---------- Inicio ----------
 function inicio() {
-  $('#inicio-preguntas').hidden = E.fase !== 'preguntas';
-  $('#inicio-juego').hidden = E.fase !== 'juego';
+  $('#aviso-prueba').hidden = !E.prueba;
+  $('#inicio-preguntas').hidden = E.fase !== 'preguntas' || E.prueba;
+  $('#inicio-juego').hidden = !E.puedeJugar;
   $('#inicio-cerrado').hidden = E.fase !== 'cerrado';
   $('#m-puntos').textContent = E.puntos;
-  $('#m-jugados').textContent = `${E.jugados}/${E.posibles}`;
-  const quedan = E.posibles - E.jugados;
+  $('#m-jugados').textContent = `${E.respondidas}/${E.total}`;
+  $('#m-comodines').textContent = '🃏'.repeat(E.comodines) || '—';
+  const quedan = E.total - E.respondidas;
   $('#girar').disabled = quedan <= 0;
   $('#girar-ayuda').textContent = quedan > 0
-    ? `Te quedan ${quedan} por adivinar. A los de tu local: nombre + 3 preguntas. A los de otros locales: solo el nombre.`
-    : '🎉 Ya jugaste con todos los que respondieron. Vuelve más tarde por si alguien nuevo se une.';
+    ? `Te quedan ${quedan} preguntas. De los de tu local adivinas el nombre y cosas sobre ellos; de los demás, solo el nombre.`
+    : '🏁 ¡Terminaste! Mira cómo vas en el ranking.';
   ver('inicio');
   cargarParticipacion();
 }
@@ -177,26 +179,35 @@ function pintarProgreso(r) {
   $('#r-progreso').innerHTML = Array.from({ length: r.total }, (_, i) => `<i class="${i < r.paso ? 'hecho' : i === r.paso ? 'actual' : ''}"></i>`).join('');
 }
 
+const extras = () => `<div class="extras">
+  <button type="button" class="nose">🤷 No sé</button>
+  <button type="button" class="comodin" ${E.comodines > 0 ? '' : 'disabled'}>🃏 Comodín (${E.comodines})</button></div>`;
 function pintarPregunta(r) {
   const q = r.pregunta, box = $('#r-pregunta');
   box.hidden = false;
   if (q.tipo === 'nombre') {
     box.innerHTML = `<h3>${esc(q.texto)}</h3>
       <form id="f-adivina"><input id="adivina" maxlength="40" placeholder="Nombre o apellido" autocomplete="off" required />
-      <button class="btn">Responder</button></form><p class="ayuda">Vale el nombre, el apellido o ambos.</p>`;
-    $('#f-adivina').onsubmit = (e) => { e.preventDefault(); responder(r, $('#adivina').value, e.submitter); };
+      <button class="btn">Responder</button></form><p class="ayuda">Vale el nombre, el apellido o ambos.</p>${extras()}`;
+    $('#f-adivina').onsubmit = (e) => { e.preventDefault(); responder(r, { respuesta: $('#adivina').value }, e.submitter); };
   } else {
-    box.innerHTML = `<h3>${esc(q.texto)}</h3><div class="opciones">${q.opciones.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
-    box.querySelectorAll('.opciones button').forEach((b) => (b.onclick = () => responder(r, Number(b.dataset.i), b)));
+    box.innerHTML = `<h3>${esc(q.texto)}</h3><div class="opciones">${q.opciones.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join('')}</div>${extras()}`;
+    box.querySelectorAll('.opciones button').forEach((b) => (b.onclick = () => responder(r, { respuesta: Number(b.dataset.i) }, b)));
   }
+  box.querySelector('.nose').onclick = () => responder(r, { accion: 'nose' });
+  box.querySelector('.comodin').onclick = () => {
+    if (confirm(`🃏 ¿Usar un comodín?\n\nTe damos la respuesta y ganas el punto, pero te toca cumplir un RETO y mandar el video al grupo 😈\n\nTe quedan ${E.comodines}.`)) responder(r, { accion: 'comodin' });
+  };
 }
 
-async function responder(r, respuesta, btn) {
+async function responder(r, datos, btn) {
   const box = $('#r-pregunta');
   box.querySelectorAll('button,input').forEach((x) => (x.disabled = true));
   try {
-    const res = await api('responder', { respuesta, paso: r.paso });
+    const res = await api('responder', { ...datos, paso: r.paso });
+    if (datos.accion === 'comodin') E.comodines--;
     $('#r-nombre').textContent = res.nombre;
+    if (r.pregunta.tipo === 'nombre' && datos.accion === 'comodin') $('#adivina').value = res.nombre;
     if (r.pregunta.tipo === 'opciones') {
       box.querySelectorAll('.opciones button').forEach((b, i) => {
         if (i === res.correcta) b.classList.add('bien');
@@ -205,17 +216,20 @@ async function responder(r, respuesta, btn) {
     }
     const fb = document.createElement('div');
     fb.className = 'feedback ' + (res.correcto ? 'bien' : 'mal');
-    fb.innerHTML = res.correcto ? '✅ ¡Correcto! +1'
+    fb.innerHTML = res.reto ? `🃏 Comodín: era <b>${esc(res.correctaTxt)}</b> · +1`
+      : res.correcto ? '✅ ¡Correcto! +1'
+      : datos.accion === 'nose' ? `🤷 Era <b>${esc(res.correctaTxt)}</b>`
       : r.pregunta.tipo === 'nombre' ? `❌ Es <b>${esc(res.nombre)}</b>` : '❌ Fallaste';
     box.appendChild(fb);
+    if (res.reto) fb.insertAdjacentHTML('afterend', `<div class="reto"><small>TU RETO 😈</small><b>${esc(res.reto)}</b></div>`);
     if (navigator.vibrate) navigator.vibrate(res.correcto ? 30 : [60, 40, 60]);
     pintarProgreso({ total: res.total, paso: r.paso + 1 });
     const sig = document.createElement('button');
     sig.className = 'btn';
     if (res.fin) {
       sig.textContent = '🎰 Continuar';
-      fb.insertAdjacentHTML('afterend', `<div class="resumen">Acertaste <b>${res.aciertos} de ${res.total}</b> con ${esc(res.nombre.split(' ')[0])} ${['😬', '😅', '🙂', '😎', '🤩'][Math.min(4, res.aciertos)]}</div>`);
-      if (res.aciertos === res.total) confeti();
+      box.lastElementChild.insertAdjacentHTML('afterend', `<div class="resumen">Acertaste <b>${res.aciertos} de ${res.total}</b> con ${esc(res.nombre.split(' ')[0])} ${['😬', '😅', '🙂', '😎', '🤩'][Math.round((res.aciertos / res.total) * 4)]}</div>`);
+      if (res.aciertos === res.total && !res.reto) confeti();
       sig.onclick = cargar;
     } else {
       sig.textContent = 'Siguiente ➜';
@@ -240,17 +254,22 @@ async function cargarRanking() {
     const r = await api('ranking');
     const lista = r.jugadores.filter((j) => j.tienda === t);
     const medalla = ['🥇', '🥈', '🥉'];
-    const top = (j, i) => jugando && j.respondidas && i < 3;
     const jugando = r.fase !== 'preguntas';
+    const top = (j, i) => jugando && j.respondidas && i < 3;
     $('#ranking').innerHTML = lista.map((j, i) => `
-      <li class="${top(j, i) ? 'podio' : ''}">
+      <li class="${top(j, i) ? 'podio' : ''} ${j.desglose ? 'abre' : ''}" data-i="${i}">
         <span class="pos">${top(j, i) ? medalla[i] : i + 1}</span>
         <img src="${j.foto}" alt="" loading="lazy" />
         <div class="info"><b>${esc(j.nombre)}</b><small>${jugando
-          ? `${esc(j.local)} · ${j.jugados}/${j.posibles} adivinados · ${j.porcentaje}% aciertos`
-          : `${esc(j.local)} · ${j.listo ? '✅ Ya respondió' : j.registrado ? '✏️ Respondiendo…' : '⏳ No ha entrado'}`}</small></div>
+          ? `${esc(j.local)} · ${j.respondidas}/${j.total} preguntas${j.comodines ? ' · ' + '🃏'.repeat(j.comodines) : ''}`
+          : `${esc(j.local)} · ${j.listo ? '✅ Ya respondió' : j.registrado ? '✏️ Respondiendo…' : '⏳ No ha entrado'}`}</small>
+          ${j.desglose ? '<em>👆 Toca para ver por qué</em>' : ''}</div>
         ${jugando ? `<span class="pts">${j.puntos}<small>pts</small></span>` : ''}
-      </li>`).join('');
+      </li>
+      ${j.desglose ? `<li class="desglose" hidden>${j.desglose.map((d) => `
+        <div class="d ${d.ok ? 'ok' : 'no'}"><span>${d.ok ? '+1' : '0'}</span><div><small>${esc(d.a)} · ${esc(d.p)}</small>
+        <b>${esc(d.d)}</b>${d.m === 'comodin' ? ' 🃏' : ''}${!d.ok && d.m !== 'nose' ? `<small>Correcta: ${esc(d.c)}</small>` : ''}</div></div>`).join('')}</li>` : ''}`).join('');
+    $$('#ranking li.abre').forEach((li) => (li.onclick = () => { const d = li.nextElementSibling; d.hidden = !d.hidden; }));
   } catch (err) { toast(err.message); }
 }
 
@@ -268,6 +287,22 @@ function confeti() {
     if (++f < 160) requestAnimationFrame(loop); else c.remove();
   })();
 }
+
+// ---------- Contador de respuestas (lo ven todos) ----------
+async function contador() {
+  try {
+    const r = await api('ranking');
+    const n = r.listos, t = r.participantes, todos = n >= t;
+    $('#contador').hidden = r.fase === 'cerrado';
+    $('#contador').classList.toggle('lleno', todos);
+    $('#c-txt').textContent = todos ? '🎉 ¡Todos respondieron! Ruleta abierta' : '🧩 Ya respondieron sus preguntas';
+    $('#c-num').textContent = `${n}/${t}`;
+    $('#c-barra').style.width = `${Math.round((n / t) * 100)}%`;
+    if (E && E.fase !== r.fase && !$('#v-inicio').hidden) cargar(); // se abrió la ruleta: refrescar
+  } catch {}
+}
+contador();
+setInterval(contador, 15000);
 
 // ---------- Inicio ----------
 (async () => {

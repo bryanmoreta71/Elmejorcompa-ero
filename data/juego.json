@@ -1,7 +1,10 @@
 {
-  "fase": "juego",
-  "_fases": "preguntas → cada uno responde sobre sí mismo | juego → ruleta y ranking | cerrado → solo ranking",
+  "fase": "preguntas",
+  "abrirCuandoTodos": true,
+  "probadores": [
+    "bryan-moreta"
+  ],
+  "partida": "oficial",
   "pinReset": {},
-  "partida": "prueba1",
-  "_partida": "Cambiar partida (p. ej. a oficial) = puntajes en cero; usuarios y respuestas se mantienen"
+  "_ayuda": "fase: preguntas | juego | cerrado. abrirCuandoTodos: la ruleta se abre sola cuando los 21 respondieron. probadores: juegan en modo prueba antes (puntajes aparte). partida: cambiarla pone los puntajes oficiales en cero."
 }

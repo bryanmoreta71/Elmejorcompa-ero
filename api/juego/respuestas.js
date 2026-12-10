@@ -4,9 +4,10 @@ const J = require('../../lib/juego');
 module.exports = handler(async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'Método no permitido' });
   const id = await J.sesion(req);
-  if (J.FASE === 'cerrado') return send(res, 403, { error: 'El juego ya terminó.' });
+  const fase = await J.faseActual();
+  if (fase === 'cerrado') return send(res, 403, { error: 'El juego ya terminó.' });
   const ya = await J.cmd('GET', J.K.resp(id));
-  if (ya && J.FASE !== 'preguntas') return send(res, 403, { error: '🔒 El juego ya empezó: tus respuestas no se pueden cambiar.' });
+  if (ya && fase !== 'preguntas') return send(res, 403, { error: '🔒 El juego ya empezó: tus respuestas no se pueden cambiar.' });
   const r = body(req).respuestas || {};
   const out = {};
   for (const q of J.PREGUNTAS) {
