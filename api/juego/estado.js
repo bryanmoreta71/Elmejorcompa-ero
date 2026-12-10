@@ -21,7 +21,7 @@ module.exports = handler(async (req, res) => {
     ronda: m ? J.publica(ronda && JSON.parse(ronda)) : null,
     puntos: Number(puntos || 0),
     respondidas: Number(respondidas || 0),
-    total: J.TOTAL,
+    total: J.TOTAL_JUEGO,
     comodines: J.COMODINES - Number(comodines || 0),
     listos: (listos || []).length,
     participantes: J.candidatos.length,

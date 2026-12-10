@@ -156,3 +156,8 @@ h2 { font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 24px
 .d.ok > span { background: #dcfce7; color: var(--ok); }
 .d.no > span { background: #fee2e2; color: var(--err); }
 .d small { display: block; color: var(--muted); font-size: 12px; }
+
+/* Preguntas para escribir / nombrar varias */
+.lista .item { margin-bottom: 8px; }
+.card input.bien { border-color: var(--ok); background: #dcfce7; }
+.card input.mal { border-color: var(--err); background: #fee2e2; }

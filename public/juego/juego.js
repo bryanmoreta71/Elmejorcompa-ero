@@ -122,7 +122,7 @@ function inicio() {
   const quedan = E.total - E.respondidas;
   $('#girar').disabled = quedan <= 0;
   $('#girar-ayuda').textContent = quedan > 0
-    ? `Te quedan ${quedan} preguntas. De los de tu local adivinas el nombre y cosas sobre ellos; de los demás, solo el nombre.`
+    ? `Te quedan ${quedan} preguntas: de tus compañeros 👥 y de Ecuador 🇪🇨 (geografía, comida, historia y cultura).`
     : '🏁 ¡Terminaste! Mira cómo vas en el ranking.';
   ver('inicio');
   cargarParticipacion();
@@ -151,16 +151,27 @@ $('#girar').onclick = async () => {
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 function precargar(urls) { return Promise.all(urls.map((u) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = u; }))); }
 
+// Tarjeta de categoría (estilo Preguntados) dibujada como imagen.
+const CATS = [
+  { emoji: '🗺️', color: '#0ea5e9' }, { emoji: '🍲', color: '#f97316' },
+  { emoji: '📜', color: '#a16207' }, { emoji: '⚽', color: '#16a34a' },
+];
+function catImg(c) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${c.color}"/>` +
+    `<text x="100" y="128" font-size="96" text-anchor="middle">${c.emoji}</text><text x="100" y="178" font-size="26" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="700">ECUADOR</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
 async function mostrarRonda(ronda, sinAnimacion) {
   ver('ronda');
   $('#r-pregunta').hidden = true;
-  $('#r-nombre').textContent = ronda.nombre || '???';
+  $('#r-nombre').textContent = ronda.trivia ? `🇪🇨 ${ronda.cat.nombre}` : ronda.nombre || '???';
   pintarProgreso(ronda);
   const foto = $('#r-foto');
   if (!sinAnimacion) {
     $('#ruleta').classList.add('girando');
     await precargar(ronda.ruleta);
-    const fotos = ronda.ruleta.length > 1 ? ronda.ruleta : [ronda.foto];
+    const fotos = [...ronda.ruleta, ...CATS.map(catImg)].sort(() => Math.random() - 0.5);
     const pasos = 26;
     for (let i = 0; i < pasos; i++) {
       foto.src = fotos[i % fotos.length];
@@ -169,7 +180,7 @@ async function mostrarRonda(ronda, sinAnimacion) {
     }
     $('#ruleta').classList.remove('girando');
   }
-  foto.src = ronda.foto;
+  foto.src = ronda.trivia ? catImg(ronda.cat) : ronda.foto;
   $('#ruleta').classList.add('cayo');
   setTimeout(() => $('#ruleta').classList.remove('cayo'), 700);
   pintarPregunta(ronda);
@@ -190,6 +201,17 @@ function pintarPregunta(r) {
       <form id="f-adivina"><input id="adivina" maxlength="40" placeholder="Nombre o apellido" autocomplete="off" required />
       <button class="btn">Responder</button></form><p class="ayuda">Vale el nombre, el apellido o ambos.</p>${extras()}`;
     $('#f-adivina').onsubmit = (e) => { e.preventDefault(); responder(r, { respuesta: $('#adivina').value }, e.submitter); };
+  } else if (q.tipo === 'escribir') {
+    box.innerHTML = `<h3>${esc(q.texto)}</h3>
+      <form id="f-adivina"><input id="adivina" maxlength="40" placeholder="Escribe tu respuesta" autocomplete="off" required />
+      <button class="btn">Responder</button></form>${extras()}`;
+    $('#f-adivina').onsubmit = (e) => { e.preventDefault(); responder(r, { respuesta: $('#adivina').value }, e.submitter); };
+  } else if (q.tipo === 'lista') {
+    box.innerHTML = `<h3>${esc(q.texto)}</h3>
+      <form id="f-adivina" class="lista">${Array.from({ length: q.n }, (_, i) =>
+        `<input class="item" maxlength="40" placeholder="${i + 1}." autocomplete="off" required />`).join('')}
+      <button class="btn">Responder</button></form><p class="ayuda">Tienen que estar las ${q.n} bien y ser distintas.</p>${extras()}`;
+    $('#f-adivina').onsubmit = (e) => { e.preventDefault(); responder(r, { respuesta: $$('#f-adivina .item').map((x) => x.value) }, e.submitter); };
   } else {
     box.innerHTML = `<h3>${esc(q.texto)}</h3><div class="opciones">${q.opciones.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join('')}</div>${extras()}`;
     box.querySelectorAll('.opciones button').forEach((b) => (b.onclick = () => responder(r, { respuesta: Number(b.dataset.i) }, b)));
@@ -206,8 +228,9 @@ async function responder(r, datos, btn) {
   try {
     const res = await api('responder', { ...datos, paso: r.paso });
     if (datos.accion === 'comodin') E.comodines--;
-    $('#r-nombre').textContent = res.nombre;
-    if (r.pregunta.tipo === 'nombre' && datos.accion === 'comodin') $('#adivina').value = res.nombre;
+    if (!res.trivia) $('#r-nombre').textContent = res.nombre;
+    if (res.validas) $$('#f-adivina .item').forEach((x, i) => x.classList.add(res.validas[i] ? 'bien' : 'mal'));
+    if (datos.accion === 'comodin' && $('#adivina')) $('#adivina').value = res.correctaTxt;
     if (r.pregunta.tipo === 'opciones') {
       box.querySelectorAll('.opciones button').forEach((b, i) => {
         if (i === res.correcta) b.classList.add('bien');
@@ -219,7 +242,8 @@ async function responder(r, datos, btn) {
     fb.innerHTML = res.reto ? `🃏 Comodín: era <b>${esc(res.correctaTxt)}</b> · +1`
       : res.correcto ? '✅ ¡Correcto! +1'
       : datos.accion === 'nose' ? `🤷 Era <b>${esc(res.correctaTxt)}</b>`
-      : r.pregunta.tipo === 'nombre' ? `❌ Es <b>${esc(res.nombre)}</b>` : '❌ Fallaste';
+      : r.pregunta.tipo === 'nombre' ? `❌ Es <b>${esc(res.nombre)}</b>`
+      : r.pregunta.tipo === 'opciones' ? '❌ Fallaste' : `❌ Respuesta: <b>${esc(res.correctaTxt)}</b>`;
     box.appendChild(fb);
     if (res.reto) fb.insertAdjacentHTML('afterend', `<div class="reto"><small>TU RETO 😈</small><b>${esc(res.reto)}</b></div>`);
     if (navigator.vibrate) navigator.vibrate(res.correcto ? 30 : [60, 40, 60]);
@@ -228,7 +252,7 @@ async function responder(r, datos, btn) {
     sig.className = 'btn';
     if (res.fin) {
       sig.textContent = '🎰 Continuar';
-      box.lastElementChild.insertAdjacentHTML('afterend', `<div class="resumen">Acertaste <b>${res.aciertos} de ${res.total}</b> con ${esc(res.nombre.split(' ')[0])} ${['😬', '😅', '🙂', '😎', '🤩'][Math.round((res.aciertos / res.total) * 4)]}</div>`);
+      box.lastElementChild.insertAdjacentHTML('afterend', `<div class="resumen">Acertaste <b>${res.aciertos} de ${res.total}</b> ${res.trivia ? 'en la pregunta de Ecuador 🇪🇨' : 'con ' + esc(res.nombre.split(' ')[0])} ${['😬', '😅', '🙂', '😎', '🤩'][Math.round((res.aciertos / res.total) * 4)]}</div>`);
       if (res.aciertos === res.total && !res.reto) confeti();
       sig.onclick = cargar;
     } else {

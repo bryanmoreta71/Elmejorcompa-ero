@@ -11,8 +11,9 @@ module.exports = handler(async (req, res) => {
   const m = J.modo(fase, id);
   if (!m) return send(res, 403, { error: fase === 'cerrado' ? 'El juego ya terminó.' : '⏳ La ruleta se abre cuando todos hayan respondido.' });
   const C = J.claves(m.prueba);
-  const [mia, pendiente, listos, jugL, jugO] = await J.pipeline([
+  const [mia, pendiente, listos, jugL, jugO, jugT] = await J.pipeline([
     ['EXISTS', J.K.resp(id)], ['GET', C.ronda(id)], ['SMEMBERS', J.K.listos], ['SMEMBERS', C.jugL(id)], ['SMEMBERS', C.jugO(id)],
+    ['SMEMBERS', C.jugT(id)],
   ]);
   if (!Number(mia)) return send(res, 403, { error: 'Primero responde tus propias preguntas.' });
   if (pendiente) return send(res, 200, { ronda: J.publica(JSON.parse(pendiente)) }); // no se vale volver a girar
@@ -22,11 +23,24 @@ module.exports = handler(async (req, res) => {
   const localesQuedan = p.locales.filter((x) => !hechosL.has(x));
   const otrosPool = p.otros.filter((x) => !hechosO.has(x) && !hechosL.has(x));
   const otrosQuedan = Math.min(Math.max(0, p.nOtros - hechosO.size), otrosPool.length);
-  const cupos = localesQuedan.length + otrosQuedan;
+  const hechosT = new Set(jugT);
+  const triviaPool = J.TRIVIA.preguntas.filter((q) => !hechosT.has(q.id));
+  const triviaQuedan = Math.min(Math.max(0, J.TRIVIA_N - hechosT.size), triviaPool.length);
+  const cupos = localesQuedan.length + otrosQuedan + triviaQuedan;
   if (!cupos) return send(res, 200, { ronda: null, fin: true });
 
-  // Todo al azar: cada giro puede caer en alguien de tu local o en cualquiera de otro local.
+  // Todo al azar: cada giro puede caer en alguien de tu local, de otro local o en una pregunta de Ecuador.
   const t = crypto.randomInt(cupos);
+  if (t >= localesQuedan.length + otrosQuedan) {
+    const tq = triviaPool[crypto.randomInt(triviaPool.length)];
+    const q = { tipo: tq.tipo, texto: tq.texto, n: tq.n, acepta: tq.acepta, muestra: tq.muestra };
+    if (tq.tipo === 'opciones') { q.opciones = J.mezclar(tq.opciones); q.correcta = q.opciones.indexOf(tq.opciones[0]); }
+    const caras = [...localesQuedan, ...J.mezclar(otrosPool).slice(0, 6)].map((x) => J.fotoJ(x));
+    const ronda = { n: crypto.randomBytes(6).toString('hex'), trivia: true, tid: tq.id, cat: tq.cat, paso: 0, aciertos: 0, preguntas: [q], ruleta: J.mezclar(caras) };
+    const ok = await J.cmd('SET', C.ronda(id), JSON.stringify(ronda), 'NX', 'EX', EX);
+    if (!ok) return send(res, 200, { ronda: J.publica(JSON.parse(await J.cmd('GET', C.ronda(id)))) });
+    return send(res, 200, { ronda: J.publica(ronda) });
+  }
   const esLocal = t < localesQuedan.length;
   const target = esLocal ? localesQuedan[t] : otrosPool[crypto.randomInt(otrosPool.length)];
   const caras = [...localesQuedan, ...J.mezclar(otrosPool).slice(0, 8)];

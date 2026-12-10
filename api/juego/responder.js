@@ -31,11 +31,26 @@ module.exports = handler(async (req, res) => {
   }
 
   const q = r.preguntas[r.paso];
-  const nombre = J.porId.get(r.target).nombre;
-  const correctaTxt = q.tipo === 'nombre' ? nombre : q.opciones[q.correcta];
-  let correcto, dada;
+  const nombre = r.trivia ? null : J.porId.get(r.target).nombre;
+  const correctaTxt = q.tipo === 'nombre' ? nombre : q.tipo === 'opciones' ? q.opciones[q.correcta] : q.muestra;
+  let correcto, dada, validas = null;
   if (accion === 'comodin') { correcto = true; dada = correctaTxt; }
   else if (accion === 'nose') { correcto = false; dada = 'No sé'; }
+  else if (q.tipo === 'escribir') {
+    dada = J.limpiar(respuesta) || '—';
+    correcto = J.coincide(dada, q.acepta);
+  } else if (q.tipo === 'lista') {
+    // Cada cosa escrita debe ser válida y distinta de las demás.
+    const items = (Array.isArray(respuesta) ? respuesta : []).slice(0, q.n).map(J.limpiar);
+    const usados = new Set();
+    validas = items.map((it) => {
+      const g = q.acepta.findIndex((vars, gi) => !usados.has(gi) && J.coincide(it, vars));
+      if (g < 0) return false;
+      usados.add(g); return true;
+    });
+    correcto = usados.size >= q.n;
+    dada = items.filter(Boolean).join(', ') || '—';
+  }
   else if (q.tipo === 'nombre') {
     // Vale el nombre, el apellido o ambos; no se vale escribir varios nombres "a ver si pega".
     const real = new Set(J.norm(nombre).split(' '));
@@ -51,17 +66,19 @@ module.exports = handler(async (req, res) => {
   if (correcto) r.aciertos++;
   const fin = r.paso >= r.preguntas.length;
   // Historial para la transparencia del podio.
-  const h = { a: nombre, p: q.tipo === 'nombre' ? '¿Cómo se llama?' : q.texto, d: dada, c: correctaTxt, ok: correcto, m: accion === 'comodin' || accion === 'nose' ? accion : '' };
+  const h = { a: r.trivia ? `🇪🇨 ${J.TRIVIA.categorias[r.cat].nombre}` : nombre, p: q.tipo === 'nombre' ? '¿Cómo se llama?' : q.texto, d: dada, c: correctaTxt, ok: correcto, m: accion === 'comodin' || accion === 'nose' ? accion : '' };
   const cmds = [['HINCRBY', C.respondidas, id, 1], ['RPUSH', C.historial(id), JSON.stringify(h)]];
   if (correcto) cmds.push(['HINCRBY', C.puntos, id, 1]);
   if (reto) cmds.push(['RPUSH', C.retos, JSON.stringify({ id, reto, en: Date.now() })]);
-  if (fin) cmds.push(['SADD', r.local ? C.jugL(id) : C.jugO(id), r.target], ['DEL', C.ronda(id)]);
+  if (fin) cmds.push(['SADD', r.trivia ? C.jugT(id) : r.local ? C.jugL(id) : C.jugO(id), r.trivia ? r.tid : r.target], ['DEL', C.ronda(id)]);
   else cmds.push(['SET', C.ronda(id), JSON.stringify(r), 'EX', 60 * 60 * 24 * 7]);
   await J.pipeline(cmds);
   send(res, 200, {
     correcto,
     correcta: q.tipo === 'opciones' ? q.correcta : nombre,
     correctaTxt,
+    validas,
+    trivia: !!r.trivia,
     nombre,
     reto,
     fin,

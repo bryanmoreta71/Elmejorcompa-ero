@@ -15,7 +15,7 @@ module.exports = handler(async (req, res) => {
   const jugadores = J.candidatos.map((c, i) => ({
     id: c.id, nombre: c.nombre, tienda: c.tienda, local: c.local || '', foto: c.foto,
     registrado: !!Number(out[4 + i]), listo: listos.has(c.id),
-    puntos: pts[c.id] || 0, respondidas: resp[c.id] || 0, comodines: com[c.id] || 0, total: J.TOTAL,
+    puntos: pts[c.id] || 0, respondidas: resp[c.id] || 0, comodines: com[c.id] || 0, total: J.TOTAL_JUEGO,
   }));
   // Gana quien tenga más puntos; si empatan, el que usó menos comodines.
   jugadores.sort((a, b) => b.puntos - a.puntos || a.comodines - b.comodines || a.nombre.localeCompare(b.nombre));
