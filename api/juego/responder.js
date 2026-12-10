@@ -36,7 +36,7 @@ module.exports = handler(async (req, res) => {
     const usados = Number(await J.cmd('HINCRBY', C.comodines, id, 1));
     if (usados > J.COMODINES) {
       await J.pipeline([['HINCRBY', C.comodines, id, -1], ['DEL', lock]]);
-      return send(res, 409, { error: 'Ya usaste tus 2 comodines 🃏' });
+      return send(res, 409, { error: 'Ya usaste tu comodín 🃏' });
     }
     reto = J.RETOS[crypto.randomInt(J.RETOS.length)];
   }
