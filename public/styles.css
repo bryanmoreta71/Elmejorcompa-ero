@@ -380,3 +380,7 @@ main { max-width: 760px; margin: 0 auto; padding: 18px 14px calc(96px + var(--sa
 .grupo-votos.del-ganador { background: rgba(255,209,0,.14); border-color: rgba(255,209,0,.55); }
 .grupo-votos h4 { margin: 2px 4px 10px; font-size: .95rem; display: flex; justify-content: space-between; gap: 8px; }
 .grupo-votos h4 span { font-size: .78rem; opacity: .8; white-space: nowrap; }
+
+/* Enlace al juego */
+.banner-juego { display: block; margin: 0 0 14px; padding: 14px 16px; border-radius: 16px; text-align: center; text-decoration: none;
+  color: #1d1838; background: linear-gradient(135deg, #ffd100, #ffb300); font-weight: 600; box-shadow: 0 4px 0 #c9a300; }

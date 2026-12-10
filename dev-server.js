@@ -10,7 +10,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  const m = url.pathname.match(/^\/api\/([a-z]+)$/);
+  const m = url.pathname.match(/^\/api\/([a-z]+(?:\/[a-z]+)?)$/);
   if (m) {
     const file = path.join(__dirname, 'api', m[1] + '.js');
     if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
@@ -29,7 +29,8 @@ http.createServer((req, res) => {
   }
   let f = path.normalize(path.join(PUBLIC_DIR, decodeURIComponent(url.pathname)));
   if (!f.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end(); }
-  if (url.pathname === '/') f = path.join(PUBLIC_DIR, 'index.html');
+  if (url.pathname.endsWith('/')) f = path.join(f, 'index.html');
+  else if (!path.extname(f) && fs.existsSync(path.join(f, 'index.html'))) f = path.join(f, 'index.html');
   fs.readFile(f, (err, data) => {
     if (err) { res.writeHead(404); return res.end('No encontrado'); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' });

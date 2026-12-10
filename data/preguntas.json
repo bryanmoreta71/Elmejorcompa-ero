@@ -1,0 +1,10 @@
+[
+  { "id": "color", "texto": "¿Cuál es tu color favorito?", "juego": "¿Cuál es el color favorito de {n}?", "relleno": ["Azul", "Rojo", "Negro", "Verde", "Blanco", "Morado", "Amarillo", "Rosado"] },
+  { "id": "comida", "texto": "¿Cuál es tu comida favorita?", "juego": "¿Cuál es la comida favorita de {n}?", "relleno": ["Encebollado", "Ceviche", "Pizza", "Hamburguesa", "Seco de pollo", "Guatita", "Sushi", "Bolón"] },
+  { "id": "bebida", "texto": "¿Cuál es tu bebida favorita?", "juego": "¿Cuál es la bebida favorita de {n}?", "relleno": ["Cerveza", "Whisky", "Vino tinto", "Coca-Cola", "Ron", "Café", "Jugo de naranja", "Agua"] },
+  { "id": "hobby", "texto": "¿Qué te gusta hacer en tu tiempo libre?", "juego": "¿Qué le gusta hacer a {n} en su tiempo libre?", "relleno": ["Jugar fútbol", "Ver series", "Dormir", "Salir a bailar", "Escuchar música", "Ir a la playa", "Cocinar", "Jugar videojuegos"] },
+  { "id": "musica", "texto": "¿Qué música o artista te gusta más?", "juego": "¿Qué música o artista le gusta más a {n}?", "relleno": ["Reguetón", "Salsa", "Bachata", "Rock", "Pop", "Bad Bunny", "Música nacional", "Vallenato"] },
+  { "id": "viaje", "texto": "¿A qué lugar te gustaría viajar?", "juego": "¿A qué lugar le gustaría viajar a {n}?", "relleno": ["Galápagos", "España", "Estados Unidos", "Japón", "Colombia", "Italia", "Brasil", "México"] },
+  { "id": "equipo", "texto": "¿De qué equipo de fútbol eres hincha?", "juego": "¿De qué equipo es hincha {n}?", "relleno": ["Barcelona SC", "Emelec", "Liga de Quito", "Independiente del Valle", "Real Madrid", "Barcelona FC", "Ninguno", "Aucas"] },
+  { "id": "miedo", "texto": "¿A qué le tienes miedo?", "juego": "¿A qué le tiene miedo {n}?", "relleno": ["A las cucarachas", "A las alturas", "A la oscuridad", "A las arañas", "A los payasos", "A nada", "A las serpientes", "Al mar"] }
+]
