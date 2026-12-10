@@ -1,10 +1,11 @@
 const { cmd, pipeline, assertReady } = require('../lib/store');
-const { candidatos, K, bloqueadosPara, maskCedula, body, send, handler } = require('../lib/common');
+const { candidatos, cerrada, ERROR_CERRADA, K, bloqueadosPara, maskCedula, body, send, handler } = require('../lib/common');
 
 const ids = new Set(candidatos.map((c) => c.id));
 
 module.exports = handler(async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'Método no permitido.' });
+  if (cerrada) return send(res, 403, { error: ERROR_CERRADA });
   assertReady();
 
   const b = body(req);

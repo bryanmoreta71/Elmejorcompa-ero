@@ -19,23 +19,25 @@ let votante = JSON.parse(sessionStorage.getItem('votante2') || 'null'); // { nom
 let certificado = JSON.parse(localStorage.getItem('certificado2') || 'null'); // ya votó en este equipo
 let vistaActual = '';
 let ultimoTotal = null;
+let cerrada = false; // urnas cerradas → se muestra el ganador
 
 // ---------- Navegación ----------
 function show(view) {
   vistaActual = view;
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + view));
-  const tab = view === 'resultados' ? 'resultados' : 'votar';
+  const tab = view === 'resultados' ? 'resultados' : view === 'ganador' ? 'ganador' : 'votar';
   document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === tab));
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (view === 'resultados') cargarResultados();
 }
 function pasoVotar() {
+  if (cerrada) return 'ganador';
   if (certificado) return 'gracias';
   if (token) return 'votar';
   return 'registro';
 }
 document.querySelectorAll('.nav-btn').forEach((b) =>
-  b.addEventListener('click', () => show(b.dataset.view === 'resultados' ? 'resultados' : pasoVotar()))
+  b.addEventListener('click', () => show(b.dataset.view === 'resultados' ? 'resultados' : b.dataset.view === 'ganador' ? 'ganador' : pasoVotar()))
 );
 document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => show(b.dataset.goto)));
 
@@ -309,7 +311,44 @@ $('#compartir').addEventListener('click', async () => {
 });
 
 // ---------- 4. Escrutinio (se actualiza cada pocos segundos) ----------
+// ---------- Urnas cerradas: ganador ----------
+function renderGanador(data) {
+  const max = Math.max(0, ...Object.values(data.counts));
+  const ganadores = max > 0 ? candidatos.map((c, i) => ({ c, i })).filter(({ c }) => (data.counts[c.id] || 0) === max) : [];
+  $('#g-total').textContent = data.total;
+  $('.g-pre').textContent = ganadores.length > 1
+    ? `¡EMPATE! Los Mejores Compañeros de Tabernas y Bodegón 2026 son…`
+    : 'El Mejor Compañero de Tabernas y Bodegón 2026 es…';
+  $('#ganadores').innerHTML = ganadores.length
+    ? ganadores.map(({ c }) => {
+        const t = TIENDAS[c.tienda];
+        const pct = data.total ? Math.round((max / data.total) * 100) : 0;
+        return `
+        <article class="ganador">
+          <div class="g-corona">🏆</div>
+          <div class="g-foto">${c.foto ? `<img src="${esc(c.foto)}" alt="${esc(c.nombre)}" onerror="this.outerHTML=SILUETA">` : SILUETA}</div>
+          <h2 class="g-nombre">${esc(c.nombre)}</h2>
+          ${t ? `<img class="g-tienda ${esc(c.tienda)}" src="${t.logo}" alt="${t.nombre}">` : ''}
+          <div class="g-votos"><b>${max}</b> votos · ${pct}%</div>
+        </article>`;
+      }).join('')
+    : '<p class="center">No hubo votos.</p>';
+}
+
+function activarCierre(data) {
+  if (cerrada) return;
+  cerrada = true;
+  document.body.classList.add('urnas-cerradas');
+  const b = $('.nav-btn[data-view="votar"]');
+  b.dataset.view = 'ganador';
+  b.innerHTML = '<span>🏆</span>Ganador';
+  renderGanador(data);
+  show('ganador');
+  setTimeout(confeti, 400);
+}
+
 function renderResultados(data) {
+  if (data.cerrada) { activarCierre(data); renderGanador(data); }
   $('#total-votos').textContent = data.total;
   $('#badge-total').textContent = data.total;
 
@@ -415,6 +454,10 @@ function confeti() {
   } catch {
     toast('No se pudo conectar con el servidor.');
   }
+  try {
+    const r = await api('/api/resultados');
+    if (r.cerrada) return renderResultados(r);
+  } catch {}
   if (certificado) mostrarCertificado();
   else if (token && votante && votante.bloqueados) entregarPapeleta();
   else show('registro');

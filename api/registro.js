@@ -1,9 +1,10 @@
 const crypto = require('crypto');
 const { cmd, assertReady } = require('../lib/store');
-const { padron, K, palabras, bloqueadosPara, normalizeCedula, normalizeName, maskCedula, clientIp, body, send, handler } = require('../lib/common');
+const { cerrada, ERROR_CERRADA, padron, K, palabras, bloqueadosPara, normalizeCedula, normalizeName, maskCedula, clientIp, body, send, handler } = require('../lib/common');
 
 module.exports = handler(async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'Método no permitido.' });
+  if (cerrada) return send(res, 403, { error: ERROR_CERRADA });
   assertReady();
 
   // Límite: 20 intentos FALLIDOS por conexión cada 10 minutos (evita probar cédulas al azar).

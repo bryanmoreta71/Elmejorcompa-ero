@@ -1,5 +1,5 @@
 const { pipeline, assertReady } = require('../lib/store');
-const { candidatos, K, maskCedula, send, handler } = require('../lib/common');
+const { candidatos, cerrada, K, maskCedula, send, handler } = require('../lib/common');
 
 module.exports = handler(async (req, res) => {
   assertReady();
@@ -13,5 +13,5 @@ module.exports = handler(async (req, res) => {
     .map((s) => JSON.parse(s))
     .map((v) => ({ nombre: v.nombre, cedula: maskCedula(v.cedula), votoEn: v.votoEn }))
     .reverse();
-  send(res, 200, { counts, total: votantes.length, votantes });
+  send(res, 200, { counts, total: votantes.length, votantes, cerrada });
 });
