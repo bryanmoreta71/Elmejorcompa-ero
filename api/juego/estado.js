@@ -8,7 +8,7 @@ module.exports = handler(async (req, res) => {
   const C = J.claves(m ? m.prueba : false);
   const [resp, ronda, puntos, respondidas, comodines, listos, nino, partida] = await J.pipeline([
     ['GET', J.K.resp(id)], ['GET', C.ronda(id)], ['HGET', C.puntos, id], ['HGET', C.respondidas, id],
-    ['HGET', C.comodines, id], ['SMEMBERS', J.K.listos], ['SISMEMBER', J.K.ninos, id], ['EXISTS', C.partida(id)],
+    ['HGET', C.comodines, id], ['EXISTS', J.K.resp(id)], ['SISMEMBER', J.K.ninos, id], ['EXISTS', C.partida(id)],
   ]);
   let r = ronda ? JSON.parse(ronda) : null;
   if (r && (!r.seccion || !Number(partida))) r = null; // ronda vieja de una versión anterior: no se muestra
@@ -27,7 +27,7 @@ module.exports = handler(async (req, res) => {
     total: J.TOTAL_JUEGO,
     terminado: !!Number(partida) && !r,
     comodines: J.COMODINES - Number(comodines || 0),
-    listos: (listos || []).length,
+    listos: (await J.listos()).length,
     participantes: J.candidatos.length,
   });
 });

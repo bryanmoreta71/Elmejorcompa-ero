@@ -78,7 +78,7 @@ async function cargar() {
   $$('.yo-nombre').forEach((x) => (x.textContent = E.yo.nombre.split(' ')[0]));
   $$('.yo-foto').forEach((x) => (x.src = E.yo.foto));
   $$('.yo-tienda').forEach((x) => (x.textContent = E.yo.local || TIENDA[E.yo.tienda]));
-  if (!E.respuestas && E.fase !== 'cerrado') return cuestionario();
+  if ((!E.respuestas || (!E.fotoNino && E.fase === 'preguntas')) && E.fase !== 'cerrado') return cuestionario();
   if (E.ronda) return mostrarRonda(E.ronda, E.ronda.paso > 0 || E.ronda.restante !== null);
   inicio();
 }
@@ -90,7 +90,7 @@ function cuestionario() {
   $('#f-preguntas').innerHTML = `
     <div class="card q nino">
       <label><span class="num">👶</span>Sube una foto tuya de cuando eras niño</label>
-      <p class="ayuda">Tus compañeros tendrán que adivinar quién eres 😂. Es opcional, pero ¡súper recomendado!</p>
+      <p class="ayuda">Tus compañeros tendrán que adivinar quién eres 😂. <b>Es obligatoria</b>: todos participamos.</p>
       <label class="subir">
         <img id="nino-preview" alt="" ${E.fotoNino ? `src="${E.fotoNino}"` : 'hidden'} />
         <span id="nino-txt">${E.fotoNino ? '✅ Ya subiste tu foto · toca para cambiarla' : '📷 Toca aquí para elegir la foto'}</span>
@@ -137,6 +137,7 @@ $('#f-preguntas').onsubmit = async (e) => {
   e.preventDefault();
   const btn = e.submitter; btn.disabled = true;
   const respuestas = Object.fromEntries([...new FormData(e.target)].filter(([k]) => k !== 'nino'));
+  if (!fotoNinoNueva && !E.fotoNino) { toast('👶 Falta tu foto de cuando eras niño.'); $('.q.nino').scrollIntoView({ behavior: 'smooth', block: 'center' }); btn.disabled = false; return; }
   try {
     await api('respuestas', { respuestas, ...(fotoNinoNueva ? { fotoNino: fotoNinoNueva } : {}) });
     toast('✅ ¡Respuestas guardadas!');
@@ -165,7 +166,7 @@ function inicio() {
   $('#m-comodines').textContent = '🃏'.repeat(E.comodines) || '—';
   const quedan = E.total - E.respondidas;
   $('#girar').disabled = false;
-  $('#girar-ayuda').innerHTML = `Un solo giro y respondes todo seguido: <b>6 secciones</b> con compañeros 👥, fotos de niños 👶 y Ecuador 🇪🇨.<br>⏱️ <b>15 segundos</b> por pregunta. ¡No hay segunda oportunidad!`;
+  $('#girar-ayuda').innerHTML = `Un solo giro y respondes todo seguido: <b>6 secciones</b> con compañeros 👥, fotos de niños 👶, Ecuador 🇪🇨 y licores 🍷.<br>⏱️ <b>15 segundos</b> por pregunta. ¡No hay segunda oportunidad!`;
   ver('inicio');
   cargarParticipacion();
 }
@@ -195,7 +196,7 @@ function precargar(urls) { return Promise.all(urls.map((u) => new Promise((ok) =
 // Tarjetas de categoría (estilo Preguntados) dibujadas como imagen.
 const CATS = [
   { emoji: '🗺️', color: '#0ea5e9' }, { emoji: '🍲', color: '#f97316' },
-  { emoji: '📜', color: '#a16207' }, { emoji: '⚽', color: '#16a34a' }, { emoji: '👶', color: '#ec4899', txt: 'DE NIÑO' },
+  { emoji: '📜', color: '#a16207' }, { emoji: '⚽', color: '#16a34a' }, { emoji: '👶', color: '#ec4899', txt: 'DE NIÑO' }, { emoji: '🍷', color: '#7f1d1d', txt: 'LICORES' },
 ];
 function catImg(c) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="${c.color}"/>` +
@@ -209,7 +210,7 @@ async function mostrarRonda(ronda, sinAnimacion, corta) {
   $('#r-seccion').innerHTML = `<span>Sección <b>${ronda.seccion}</b> de ${ronda.secciones}</span>` +
     `<div>${Array.from({ length: ronda.secciones }, (_, i) => `<i class="${i + 1 < ronda.seccion ? 'hecho' : i + 1 === ronda.seccion ? 'actual' : ''}"></i>`).join('')}</div>`;
   $('#r-pregunta').hidden = true;
-  $('#r-nombre').textContent = ronda.trivia ? `🇪🇨 ${ronda.cat.nombre}` : ronda.bebe ? '👶 ¿Quién es de chiquito?' : ronda.nombre || '???';
+  $('#r-nombre').textContent = ronda.trivia ? `${ronda.cat.id === 'licores' ? ronda.cat.emoji : '🇪🇨'} ${ronda.cat.nombre}` : ronda.bebe ? '👶 ¿Quién es de chiquito?' : ronda.nombre || '???';
   pintarProgreso(ronda);
   const foto = $('#r-foto');
   if (!sinAnimacion) {
@@ -224,7 +225,8 @@ async function mostrarRonda(ronda, sinAnimacion, corta) {
     }
     $('#ruleta').classList.remove('girando');
   }
-  foto.src = ronda.trivia ? catImg(ronda.cat) : ronda.foto;
+  foto.onerror = ronda.img ? () => { foto.onerror = null; foto.src = catImg(ronda.cat); } : null;
+  foto.src = ronda.img || (ronda.trivia ? catImg(ronda.cat) : ronda.foto);
   $('#ruleta').classList.toggle('bebe', !!ronda.bebe);
   $('#ruleta').classList.add('cayo');
   setTimeout(() => $('#ruleta').classList.remove('cayo'), 700);
@@ -320,7 +322,7 @@ async function responder(r, datos, btn) {
     sig.className = 'btn';
     if (res.fin) {
       sig.textContent = res.siguiente ? 'Siguiente sección ➜' : '🏁 Ver mi resultado';
-      const sobre = res.trivia ? 'en la pregunta de Ecuador 🇪🇨' : res.bebe ? `con la foto de ${esc(res.nombre.split(' ')[0])} 👶` : 'con ' + esc(res.nombre.split(' ')[0]);
+      const sobre = res.trivia ? (r.cat && r.cat.id === 'licores' ? 'en la pregunta de licores 🍷' : 'en la pregunta de Ecuador 🇪🇨') : res.bebe ? `con la foto de ${esc(res.nombre.split(' ')[0])} 👶` : 'con ' + esc(res.nombre.split(' ')[0]);
       box.lastElementChild.insertAdjacentHTML('afterend', `<div class="resumen">Acertaste <b>${res.aciertos} de ${res.total}</b> ${sobre} ${['😬', '😅', '🙂', '😎', '🤩'][Math.round((res.aciertos / res.total) * 4)]}</div>`);
       if (res.aciertos === res.total && !res.reto) nevada();
       sig.onclick = res.siguiente ? () => mostrarRonda(res.siguiente, false, true) : () => { nevada(); cargar(); };

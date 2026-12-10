@@ -7,14 +7,14 @@ module.exports = handler(async (req, res) => {
   const C = J.claves(false);
   const ids = J.candidatos.map((c) => c.id);
   const out = await J.pipeline([
-    ['SMEMBERS', J.K.listos], ['HGETALL', C.puntos], ['HGETALL', C.respondidas], ['HGETALL', C.comodines],
+    ['HGETALL', C.puntos], ['HGETALL', C.respondidas], ['HGETALL', C.comodines],
     ...ids.map((x) => ['EXISTS', J.K.user(x)]),
   ]);
-  const listos = new Set(out[0] || []);
-  const pts = J.hash(out[1]), resp = J.hash(out[2]), com = J.hash(out[3]);
+  const listos = new Set(await J.listos());
+  const pts = J.hash(out[0]), resp = J.hash(out[1]), com = J.hash(out[2]);
   const jugadores = J.candidatos.map((c, i) => ({
     id: c.id, nombre: c.nombre, tienda: c.tienda, local: c.local || '', foto: c.foto,
-    registrado: !!Number(out[4 + i]), listo: listos.has(c.id),
+    registrado: !!Number(out[3 + i]), listo: listos.has(c.id),
     puntos: pts[c.id] || 0, respondidas: resp[c.id] || 0, comodines: com[c.id] || 0, total: J.TOTAL_JUEGO,
   }));
   // Gana quien tenga más puntos; si empatan, el que usó menos comodines.

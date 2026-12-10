@@ -1,10 +1,13 @@
 {
   "fase": "preguntas",
   "abrirCuandoTodos": true,
-  "probadores": [
-    "bryan-moreta"
-  ],
+  "probadores": [],
   "partida": "oficial",
-  "pinReset": {},
-  "_ayuda": "fase: preguntas | juego | cerrado. abrirCuandoTodos: la ruleta se abre sola cuando los 21 respondieron. probadores: juegan en modo prueba antes (puntajes aparte). partida: cambiarla pone los puntajes oficiales en cero."
+  "pinReset": {
+    "sindy-ponce": 1
+  },
+  "_ayuda": "fase: preguntas | juego | cerrado. abrirCuandoTodos: la ruleta se abre sola cuando los 21 respondieron. probadores: juegan en modo prueba antes (puntajes aparte). partida: cambiarla pone los puntajes oficiales en cero. pinReset: {id: n} libera el PIN. borrar: {id: n} borra respuestas y foto de esa persona (una vez por número).",
+  "borrar": {
+    "sindy-ponce": 1
+  }
 }

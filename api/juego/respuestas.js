@@ -16,8 +16,9 @@ module.exports = handler(async (req, res) => {
     out[q.id] = v;
   }
   const cmds = [['SET', J.K.resp(id), JSON.stringify(out)], ['SADD', J.K.listos, id]];
-  // Foto de cuando era niño (opcional): ya viene achicada desde el celular.
+  // Foto de cuando era niño (obligatoria): ya viene achicada desde el celular.
   const f = body(req).fotoNino;
+  if (!f && !Number(await J.cmd('EXISTS', J.K.nino(id)))) return send(res, 400, { error: '👶 Falta tu foto de cuando eras niño.' });
   if (f) {
     if (typeof f !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f) || f.length > 400000) {
       return send(res, 400, { error: 'La foto no es válida o es muy pesada. Prueba con otra.' });

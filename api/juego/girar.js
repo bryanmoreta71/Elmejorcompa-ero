@@ -17,9 +17,10 @@ module.exports = handler(async (req, res) => {
   const m = J.modo(fase, id);
   if (!m) return send(res, 403, { error: fase === 'cerrado' ? 'El juego ya terminó.' : '⏳ La ruleta se abre cuando todos hayan respondido.' });
   const C = J.claves(m.prueba);
-  const [mia, pendiente, partida, listos, ninos] = await J.pipeline([
-    ['EXISTS', J.K.resp(id)], ['GET', C.ronda(id)], ['GET', C.partida(id)], ['SMEMBERS', J.K.listos], ['SMEMBERS', J.K.ninos],
+  const [mia, pendiente, partida, ninos] = await J.pipeline([
+    ['EXISTS', J.K.resp(id)], ['GET', C.ronda(id)], ['GET', C.partida(id)], ['SMEMBERS', J.K.ninos],
   ]);
+  const listos = await J.listos();
   if (!Number(mia)) return send(res, 403, { error: 'Primero responde tus propias preguntas.' });
   let pend = pendiente ? JSON.parse(pendiente) : null;
   if (pend && (!pend.seccion || !partida)) { await J.cmd('DEL', C.ronda(id)); pend = null; } // ronda vieja o suelta: se descarta
@@ -35,13 +36,15 @@ module.exports = handler(async (req, res) => {
   const enLocal = new Set(J.companeros(id).map((c) => c.id));
   const otros = J.mezclar(J.candidatos.filter((c) => c.id !== id && !enLocal.has(c.id)).map((c) => c.id));
   const caras = J.mezclar([...locales, ...otros]).slice(0, 10).map((x) => J.fotoJ(x));
-  const trivia = J.mezclar(J.TRIVIA.preguntas).slice(0, 3);
+  // 3 preguntas de trivia: 2 de Ecuador y 1 de licores, en orden al azar.
+  const deCat = (lic) => J.mezclar(J.TRIVIA.preguntas.filter((q) => (q.cat === 'licores') === lic));
+  const trivia = J.mezclar([...deCat(false).slice(0, 2), ...deCat(true).slice(0, 1)]);
   const bebes = (ninos || []).filter((x) => x !== id && J.porId.has(x));
 
   function ecuador(tq) {
     const q = { tipo: tq.tipo, texto: tq.texto, n: tq.n, acepta: tq.acepta, muestra: tq.muestra };
     if (tq.tipo === 'opciones') { q.opciones = J.mezclar(tq.opciones); q.correcta = q.opciones.indexOf(tq.opciones[0]); }
-    return nueva({ trivia: true, tid: tq.id, cat: tq.cat, ruleta: caras, preguntas: [q] });
+    return nueva({ trivia: true, tid: tq.id, cat: tq.cat, img: tq.img, ruleta: caras, preguntas: [q] });
   }
   function bebe(target) {
     const nombre = J.porId.get(target).nombre;
@@ -50,14 +53,19 @@ module.exports = handler(async (req, res) => {
     return nueva({ bebe: true, target, ruleta: caras, preguntas: [{ tipo: 'opciones', texto: '¿Quién es este bebé? 👶', opciones, correcta: opciones.indexOf(nombre) }] });
   }
 
+  // Que no se repita la misma persona: el bebé no es el de la sección 1 ni (si se puede) uno de tu local.
+  const uno = J.conBernardo(otros, otros[0]) || al(locales);
+  const bebesSin = bebes.filter((x) => x !== uno && !enLocal.has(x));
+  const bebesOk = bebesSin.length ? bebesSin : bebes.filter((x) => x !== uno);
   const secciones = [
-    nom(otros[0] || al(locales), false, caras),
+    nom(uno, false, caras),
     ecuador(trivia[0]),
-    { local: 'pendiente', evitar: [otros[0], otros[1]] }, // se arma al llegar, con los de tu local que ya respondieron
+    { local: 'pendiente', evitar: [uno, J.BERNARDO] }, // se arma al llegar, con los de tu local que ya respondieron
     ecuador(trivia[1]),
-    bebes.length ? bebe(al(bebes)) : nom(otros[1] || otros[0], false, caras),
+    bebesOk.length ? bebe(al(bebesOk)) : nom(otros.find((x) => x !== uno) || otros[0], false, caras),
     ecuador(trivia[2]),
   ];
+  secciones[2].evitar.push(secciones[4].target);
   secciones.forEach((s, i) => { s.seccion = i + 1; s.secciones = secciones.length; s.ruleta = s.ruleta || caras; });
 
   const ok = await J.cmd('SET', C.ronda(id), JSON.stringify(secciones[0]), 'NX', 'EX', EX);
